@@ -947,6 +947,15 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     if (v === "all") return true;
     try { return !!JSON.parse(v).a; } catch(e){ return false; }
   }
+  function loadContentsquare() {
+    if (!analyticsAllowed() || document.getElementById("contentsquare-tag")) return;
+
+    const script = document.createElement("script");
+    script.id = "contentsquare-tag";
+    script.async = true;
+    script.src = "https://t.contentsquare.net/uxa/11b0a1663c21a.js";
+    document.head.appendChild(script);
+  }
   function loadGA(){
     if (gaOn || !/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === "G-XXXXXXXXXX") return;
     gaOn = true;
@@ -1012,7 +1021,10 @@ footer .logo{color:var(--ink);margin-bottom:12px}
   // Solo se lee una vez al cargar, por si alguien abre index.html#planes directamente.
   let first = ""; try { first = location.hash.slice(1); } catch(e){}
   show(first);
-  if (analyticsAllowed()) loadGA();
+  if (analyticsAllowed()) {
+   loadGA();
+   loadContentsquare();
+  }
 
 
   /* ---------- Portada: visualización de clientes ---------- */
@@ -1453,7 +1465,18 @@ footer .logo{color:var(--ink);margin-bottom:12px}
   /* ---------- Cookies ---------- */
   const ck = $("#cookie");
   if (!store.get("dslja-cookies")) setTimeout(() => ck.classList.add("show"), reduce ? 0 : 1200);
-  function closeCk(v){ store.set("dslja-cookies", v); ck.classList.remove("show"); if (analyticsAllowed()) loadGA(); }
+  function closeCk(v) {
+   const previouslyAllowed = analyticsAllowed();
+   store.set("dslja-cookies", v);
+   ck.classList.remove("show");
+
+   if (analyticsAllowed()) {
+     loadGA();
+     loadContentsquare();
+   } else if (previouslyAllowed) {
+     window.location.reload();
+   }
+  }
   $("#ckAll").addEventListener("click", () => closeCk("all"));
   $("#ckNone").addEventListener("click", () => {
     if ($("#cookieOpts").classList.contains("show")){
