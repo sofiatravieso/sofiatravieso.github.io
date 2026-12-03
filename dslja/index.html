@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSLJA Analytics</title>
+<meta name="description" content="DSLJA: segmentación de clientes, análisis de reseñas y recomendación de productos para tiendas online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* DSLJA — papel frío, tinta verde pino, rotulador amarillo para lo que dicen los clientes.
+   Layout: columna de lectura a la izquierda, piezas interactivas a la derecha; todo alineado a la izquierda. */
+:root{
+  --paper:#F2F3EF;
+  --surface:#FFFFFF;
+  --ink:#1A2421;
+  --muted:#5A6661;
+  --line:#D6DAD3;
+  --pine:#1D5C4C;
+  --pine-soft:#DCEAE4;
+  --marker:#F5C542;
+  --marker-soft:#FBEBB3;
+  --pos:#2E8A62;
+  --neg:#C24A3A;
+  --mix:#C98A12;
+  --pos-bg:#D7EFE3;
+  --neg-bg:#F6DCD7;
+  --mix-bg:#FBEBC6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --r-sm:6px; --r-md:12px; --r-lg:20px;
+  --wrap:1180px;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(2.4rem,5.4vw,4.3rem);font-weight:800}
+h2{font-size:clamp(1.9rem,3.4vw,2.8rem);font-weight:700}
+h3{font-size:1.35rem;font-weight:700}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:60ch}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 1rem/1 var(--body);padding:14px 22px;border-radius:999px;border:2px solid transparent;cursor:pointer;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.btn-primary{background:var(--pine);color:#fff}
+.btn-primary:hover{background:#164A3D}
+.btn-ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.btn-marker{background:var(--marker);color:#1A2421}
+.btn-marker:hover{background:#E3B22C}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* Cabecera */
+.site-header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:70px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px}
+.logo small{font-family:var(--body);font-weight:500;font-size:.8rem;color:var(--muted);letter-spacing:0}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;list-style:none;padding:0;margin-top:0;margin-bottom:0}
+.nav-links > li{position:relative}
+.nav-links a,.nav-links button.nav-item{display:block;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;background:none;border:0;color:var(--ink);font:500 .98rem var(--body);cursor:pointer}
+.nav-links a:hover,.nav-links button.nav-item:hover{background:var(--pine-soft)}
+.drop::after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);margin-left:9px}
+.dropdown{position:absolute;top:calc(100% + 8px);left:-8px;width:340px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:8px;box-shadow:0 18px 40px -18px rgba(20,40,34,.35);display:none}
+.dropdown.open{display:block}
+.dropdown a{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:10px;border-radius:var(--r-sm)}
+.dropdown a strong{display:block;font-weight:600}
+.dropdown a span{display:block;font-size:.88rem;color:var(--muted);line-height:1.4}
+.dd-ico{width:36px;height:36px;border-radius:8px;background:var(--pine-soft);display:grid;place-items:center;color:var(--pine)}
+.nav-cta{margin-left:8px}
+.nav-links .nav-cta{padding:10px 18px}
+.nav-links .nav-cta:hover{background:#164A3D}
+.menu-btn{display:none;margin-left:auto;background:none;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font:600 .95rem var(--body);color:var(--ink);cursor:pointer}
+
+/* Hero */
+.hero{padding:72px 0 56px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{margin-bottom:22px}
+.hero .lede{margin-bottom:32px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{margin-top:22px;font-size:.92rem;color:var(--muted)}
+.review-stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;box-shadow:0 30px 60px -40px rgba(20,40,34,.45)}
+.review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.9rem;color:var(--muted)}
+.stars{color:var(--marker);letter-spacing:2px;font-size:1.1rem}
+.review-text{font-family:var(--display);font-size:clamp(1.45rem,2.4vw,1.9rem);font-weight:500;line-height:1.3;min-height:3.9em}
+.review-es{margin-top:10px;color:var(--muted);font-size:.95rem;min-height:3em}
+.hl{border-radius:4px;padding:0 3px;margin:0 -1px;background-size:0% 100%;background-repeat:no-repeat;transition:background-size .6s ease}
+.hl.on{background-size:100% 100%}
+.hl.pos{background-image:linear-gradient(var(--pos-bg),var(--pos-bg))}
+.hl.neg{background-image:linear-gradient(var(--neg-bg),var(--neg-bg))}
+.hl.conn{background-image:linear-gradient(var(--marker-soft),var(--marker-soft));font-style:italic}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.verdict{border-radius:var(--r-md);padding:12px 14px;background:var(--paper)}
+.verdict small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.verdict b{font-family:var(--display);font-size:1.15rem}
+.verdict.ours{background:var(--pine-soft)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:.95rem}
+.tag.pos{background:var(--pos-bg);color:var(--pos)}
+.tag.neg{background:var(--neg-bg);color:var(--neg)}
+.tag.mix{background:var(--mix-bg);color:var(--mix)}
+.review-dots{display:flex;gap:8px;margin-top:18px}
+.review-dots button{width:30px;height:6px;border-radius:3px;border:0;background:var(--line);cursor:pointer;padding:0}
+.review-dots button[aria-current="true"]{background:var(--pine)}
+
+/* Banda de cifras */
+.proof{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+.proof-row{display:grid;grid-template-columns:auto repeat(4,1fr);gap:28px;align-items:center;padding:26px 24px}
+.proof-row p.intro{font-size:.92rem;color:var(--muted);max-width:22ch;line-height:1.35}
+.proof-item b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:700;line-height:1}
+.proof-item span{font-size:.9rem;color:var(--muted)}
+
+/* Secciones */
+section.block{padding:96px 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:48px}
+.sec-head .lede{justify-self:end}
+
+/* Servicios */
+.services{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;display:flex;flex-direction:column;scroll-margin-top:96px}
+.svc-q{color:var(--pine);font-weight:600;font-size:.95rem;margin-bottom:6px}
+.svc h3{font-size:1.45rem;margin-bottom:12px}
+.svc > p.desc{color:var(--muted);margin-bottom:18px}
+ul.dash{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+ul.dash li{padding-left:22px;position:relative}
+ul.dash li::before{content:"";position:absolute;left:0;top:.8em;width:12px;height:2px;background:var(--pine)}
+.svc ul.dash{margin-bottom:24px;flex:1}
+.svc-evidence{font-size:.92rem;color:var(--muted);margin-bottom:22px}
+.svc-evidence b{color:var(--ink);font-weight:700}
+.svc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}
+.svc-price{font-size:.95rem;color:var(--muted)}
+.svc-price b{font-family:var(--display);font-size:1.4rem;color:var(--ink)}
+
+/* Páginas */
+.page{display:none}
+.page.active{display:block}
+.page-h1{font-size:clamp(2.2rem,4.4vw,3.4rem);font-weight:800}
+.nav-links [aria-current="page"],.nav-links button.drop.current{background:var(--pine-soft);color:var(--pine)}
+.dropdown{width:260px}
+.dropdown button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:var(--r-sm);font:500 .98rem var(--body);color:var(--ink);background:none;border:0;cursor:pointer}
+.dropdown button:hover,.dropdown button[aria-current="page"]{background:var(--pine-soft);color:var(--pine)}
+.nav-links .nav-cta[aria-current="page"]{background:var(--ink);color:#fff}
+@media (hover:hover) and (min-width:1001px){.has-drop:hover .dropdown{display:block}.has-drop::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px}}
+.svc-page{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:start}
+.svc-main .lede{margin:18px 0 40px}
+.svc-cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.svc-cols h3{font-family:var(--body);font-size:1rem;margin-bottom:12px}
+.svc-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px;display:flex;flex-direction:column;gap:12px;position:sticky;top:96px}
+.ev-num{font-family:var(--display);font-weight:800;font-size:2.8rem;line-height:1;color:var(--pine)}
+.ev-txt{color:var(--muted);font-size:.95rem;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.other-svc{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.other-svc p{color:var(--muted)}
+.other-svc div{display:flex;flex-wrap:wrap;gap:8px}
+.other-svc a{text-decoration:none;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-weight:500}
+.other-svc a:hover{border-color:var(--pine);color:var(--pine)}
+@media (max-width:1000px){.svc-page{grid-template-columns:1fr}.svc-side{position:static}}
+@media (max-width:560px){.svc-cols{grid-template-columns:1fr}}
+
+.home-svcs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.home-svcs a{display:flex;flex-direction:column;gap:8px;padding:24px 22px 24px 0;text-decoration:none}
+.home-svcs a + a{padding-left:22px;border-left:1px solid var(--line)}
+.home-svcs b{font-family:var(--display);font-size:1.25rem}
+.home-svcs span{color:var(--muted);flex:1}
+.home-svcs em{font-style:normal;font-weight:600;color:var(--pine)}
+.home-svcs a:hover b{color:var(--pine)}
+@media (max-width:1000px){.home-svcs{grid-template-columns:1fr 1fr}.home-svcs a:nth-child(3){padding-left:0;border-left:0}}
+@media (max-width:560px){.home-svcs{grid-template-columns:1fr}.home-svcs a,.home-svcs a + a{padding-left:0;border-left:0;border-bottom:1px solid var(--line)}}
+
+
+/* Portada interactiva */
+.hero2{padding:44px 0 56px}
+.hero2-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:stretch}
+.hero2-copy{display:flex;flex-direction:column}
+.hero2 h1{margin-bottom:20px;font-size:clamp(2.3rem,4.3vw,3.6rem)}
+.hero2 .lede{margin-bottom:30px}
+.q-list{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:auto}
+.q-list button{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:16px 16px 16px 18px;border-bottom:1px solid var(--line);text-decoration:none;position:relative;transition:background .2s}
+.q-list button::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--pine);transform:scaleY(0);transition:transform .25s}
+.q-list button.on{background:var(--surface)}
+.q-list button.on::before{transform:scaleY(1)}
+.q-n{font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.2}
+.q-s{grid-row:2;color:var(--muted);font-size:.95rem}
+.q-list button:hover{background:var(--surface)}
+.viz{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);min-height:540px;overflow:hidden}
+#viz{position:absolute;inset:0;width:100%;height:100%;display:block}
+.viz-cap{position:absolute;left:20px;right:20px;bottom:20px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 18px}
+.viz-k{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:var(--pine)}
+.viz-t{font-size:.92rem;color:var(--muted);line-height:1.4}
+.viz-go{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:.92rem;color:var(--pine);text-decoration:none;white-space:nowrap}
+.viz-go:hover{text-decoration:underline}
+.viz-steps{position:absolute;top:18px;right:18px;display:flex;gap:5px}
+.viz-steps i{width:22px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.viz-steps i.on::after{content:"";position:absolute;inset:0;background:var(--pine);transform-origin:left;animation:fill var(--dur,5s) linear forwards}
+.viz-steps.paused i.on::after{animation-play-state:paused}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.door{display:flex;flex-direction:column;gap:10px;padding:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);text-decoration:none;min-height:260px;transition:background .25s,color .25s,border-color .25s,transform .25s}
+.door-k{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--pine);margin-bottom:auto;transition:color .25s}
+.door b{font-family:var(--display);font-size:1.35rem;margin-top:24px}
+.door-d{color:var(--muted);font-size:.95rem;transition:color .25s}
+.door-go{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--pine);transition:color .25s}
+.door:hover,.door:focus-visible{background:var(--pine);border-color:var(--pine);color:#fff;transform:translateY(-4px)}
+.door:hover .door-k,.door:focus-visible .door-k{color:var(--marker)}
+.door:hover .door-d,.door:focus-visible .door-d{color:#CFE3DB}
+.door:hover .door-go,.door:focus-visible .door-go{color:#fff}
+@media (max-width:1000px){
+  .hero2-grid{grid-template-columns:1fr}
+  .viz{min-height:460px}
+  .doors{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .viz{min-height:400px}
+  .viz-cap{grid-template-columns:1fr;left:12px;right:12px;bottom:12px}
+  .doors{grid-template-columns:1fr}
+  .door{min-height:0}
+}
+
+/* Caso */
+.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px}
+.panel h3{margin-bottom:6px}
+.panel .sub{font-size:.92rem;color:var(--muted);margin-bottom:22px}
+.seg-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.seg-pick button{font:inherit;cursor:pointer;border-radius:var(--r-md);padding:12px 8px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.seg-pick button b{display:block;font-family:var(--display);font-size:1.3rem}
+.seg-pick button span{font-size:.8rem;color:var(--muted)}
+.seg-pick button[aria-pressed="true"]{border:2px solid var(--pine);padding:11px 7px}
+.seg-name{font-family:var(--display);font-size:1.5rem;font-weight:700;margin-bottom:12px}
+.seg-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.seg-stats div{border-top:1px solid var(--line);padding-top:8px}
+.seg-stats b{display:block;font-family:var(--display);font-size:1.3rem}
+.seg-stats span{font-size:.8rem;color:var(--muted)}
+.seg-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 6px}
+.seg-bar i{display:block;height:100%;transition:width .4s ease}
+.seg-legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.seg-legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+.seg-msg{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.seg-msg small{display:block;color:var(--muted);font-size:.82rem;margin-bottom:4px}
+.seg-msg p{font-weight:500}
+.rec-chart{display:flex;flex-direction:column;gap:14px;margin:6px 0 22px}
+.rec-row{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center;font-size:.92rem}
+.rec-track{height:22px;background:var(--paper);border-radius:4px;position:relative}
+.rec-fill{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--pine)}
+.rec-row.base .rec-fill{background:var(--line)}
+.rec-row b{font-family:var(--display);text-align:right}
+.case-note{margin-top:22px;font-size:.85rem;color:var(--muted);max-width:75ch}
+.callout-30{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--line);padding-top:18px}
+.callout-30 b{font-family:var(--display);font-size:2.6rem;color:var(--pine);line-height:1}
+
+/* Proceso */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;border-top:2px solid var(--ink)}
+.step{padding:24px 22px 0 0;position:relative}
+.step + .step{padding-left:22px;border-left:1px solid var(--line)}
+.step-n{font-family:var(--display);font-size:2.6rem;font-weight:800;color:var(--pine);line-height:1;margin-bottom:14px}
+.step h3{font-size:1.2rem;margin-bottom:8px}
+.step p{color:var(--muted);font-size:.96rem}
+.step .proofline{margin-top:12px;font-size:.85rem;color:var(--pine);font-weight:500}
+
+/* Quiz */
+.quiz{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+.quiz-card{background:var(--surface);border-radius:var(--r-lg);padding:30px;border:1px solid var(--line)}
+.quiz-progress{display:flex;gap:6px;margin-bottom:20px}
+.quiz-progress i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.quiz-progress i.done{background:var(--pine)}
+.quiz-q{font-family:var(--display);font-size:1.35rem;font-weight:700;margin-bottom:18px}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.quiz-opts button{text-align:left;font:inherit;padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.quiz-opts button:hover{border-color:var(--pine)}
+.quiz-result h3{font-size:1.6rem;margin:6px 0 10px}
+.quiz-result p{color:var(--muted);margin-bottom:20px}
+.quiz-actions{display:flex;flex-wrap:wrap;gap:10px}
+.linklike{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px 0}
+
+/* Planes */
+.billing{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:32px}
+.billing button{font:600 .95rem var(--body);border:0;background:transparent;color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer}
+.billing button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.billing em{font-style:normal;color:var(--pos);font-weight:700;margin-left:4px}
+.billing button[aria-pressed="true"] em{color:var(--marker)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px;display:flex;flex-direction:column}
+.plan.featured{border:2px solid var(--pine);position:relative}
+.plan-flag{position:absolute;top:-14px;left:28px;background:var(--marker);color:#1A2421;font-weight:700;font-size:.85rem;padding:4px 12px;border-radius:999px}
+.plan h3{margin-bottom:6px}
+.plan .for{color:var(--muted);font-size:.95rem;margin-bottom:22px;min-height:3em}
+.price{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}
+.price b{font-family:var(--display);font-size:2.6rem;font-weight:800;letter-spacing:-.03em}
+.price span{color:var(--muted)}
+.price-note{font-size:.85rem;color:var(--muted);min-height:1.4em;margin-bottom:22px}
+.plan ul{margin-bottom:28px;flex:1}
+.plan .btn{width:100%}
+.plans-foot{margin-top:24px;font-size:.9rem;color:var(--muted)}
+
+/* Equipo */
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.member{border-top:2px solid var(--ink);padding-top:18px}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem;margin-bottom:14px;color:#1A2421}
+.member h3{font-size:1.1rem;margin-bottom:4px}
+.member p{color:var(--muted);font-size:.92rem;line-height:1.45}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:56px}
+.about-grid p + p{margin-top:14px}
+.values{display:flex;flex-direction:column;gap:18px}
+.values div{display:grid;grid-template-columns:28px 1fr;gap:12px}
+.values svg{color:var(--pine);margin-top:3px}
+.values b{display:block}
+.values span{color:var(--muted);font-size:.95rem}
+
+/* FAQ */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-family:var(--display);font-weight:600;font-size:1.2rem;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:16px;font-size:1.8rem;font-weight:400;color:var(--pine);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;color:var(--muted);max-width:68ch}
+
+/* Contacto */
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
+.contact-info{display:flex;flex-direction:column;gap:22px;margin-top:32px}
+.contact-info div small{display:block;color:var(--muted);font-size:.85rem}
+.contact-info div b{font-weight:600}
+form.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label,.field legend{font-weight:600;font-size:.92rem}
+.field input,.field select,.field textarea{font:inherit;font-size:1rem;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--pine);outline-offset:0;border-color:var(--pine)}
+.field textarea{min-height:120px;resize:vertical}
+.field .err{color:var(--neg);font-size:.85rem;min-height:0}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--neg)}
+fieldset.field{border:0;padding:0;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line);cursor:pointer;font-size:.92rem;background:var(--paper)}
+.chip input:checked + span{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+.chip input:focus-visible + span{outline:3px solid var(--marker);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted);margin-bottom:18px}
+.check input{margin-top:5px;accent-color:var(--pine)}
+.form-ok{display:none;background:var(--pos-bg);color:var(--ink);border-radius:var(--r-md);padding:18px;margin-top:6px}
+.form-ok.show{display:block}
+
+/* Newsletter + footer */
+.lead-strip{background:var(--surface);border-top:1px solid var(--line)}
+.lead-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 24px}
+.lead-grid h2{font-size:clamp(1.6rem,2.8vw,2.3rem)}
+.lead-grid p{margin-top:10px;max-width:52ch;color:var(--muted)}
+.lead-form{display:flex;gap:10px;flex-wrap:wrap}
+.lead-form input{flex:1;min-width:200px;font:inherit;padding:14px 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.lead-form .btn{background:var(--pine);color:#fff}
+.lead-msg{margin-top:10px;font-size:.92rem;font-weight:600;min-height:1.4em}
+footer{background:var(--paper);color:var(--muted);border-top:1px solid var(--line);padding:56px 0 32px;font-size:.92rem}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;margin-bottom:40px}
+footer h4{font-family:var(--body);font-size:.95rem;color:var(--ink);margin-bottom:12px}
+footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer .logo{color:var(--ink);margin-bottom:12px}
+.foot-legal{border-top:1px solid var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+/* Cookies */
+.cookie{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:0 24px 50px -20px rgba(20,40,34,.45);z-index:60;display:none}
+.cookie.show{display:block}
+.cookie p{font-size:.92rem;color:var(--muted);margin:6px 0 14px}
+.cookie-opts{display:none;flex-direction:column;gap:8px;margin-bottom:14px;font-size:.92rem}
+.cookie-opts.show{display:flex}
+.cookie-opts label{display:flex;gap:10px;align-items:center}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cookie-actions .btn{padding:10px 16px;font-size:.92rem}
+
+/* Checkout */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;background:rgba(14,22,20,.55);padding:32px 16px;overflow-y:auto}
+.modal.open{display:flex}
+.checkout{background:var(--surface);border-radius:var(--r-lg);width:100%;max-width:920px;display:grid;grid-template-columns:1.25fr .75fr;overflow:hidden;position:relative}
+.co-main{padding:34px}
+.co-side{background:var(--paper);padding:34px 28px;border-left:1px solid var(--line)}
+.co-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.3rem;cursor:pointer;line-height:1}
+.demo-flag{display:flex;gap:10px;align-items:flex-start;background:var(--mix-bg);border-radius:var(--r-md);padding:10px 14px;font-size:.88rem;margin-bottom:22px}
+.co-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 26px;font-size:.88rem}
+.co-steps li{flex:1;border-top:3px solid var(--line);padding-top:8px;color:var(--muted)}
+.co-steps li.active{border-color:var(--pine);color:var(--ink);font-weight:600}
+.co-steps li.done{border-color:var(--pine)}
+.co-pane[hidden]{display:none}
+.co-pane h3{margin-bottom:18px}
+.paymeth{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.paymeth label{position:relative}
+.paymeth input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+.paymeth span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;font-weight:600;font-size:.92rem;background:var(--paper)}
+.paymeth span small{font-weight:400;color:var(--muted);font-size:.8rem}
+.paymeth input:checked + span{border:2px solid var(--pine);padding:11px;background:var(--pine-soft)}
+.paymeth input:focus-visible + span{outline:3px solid var(--marker);outline-offset:2px}
+.co-nav{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.sum-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:.95rem}
+.sum-line.total{border-top:2px solid var(--ink);margin-top:8px;padding-top:14px;font-weight:700;font-size:1.1rem}
+.sum-plan{font-family:var(--display);font-size:1.4rem;font-weight:700;margin:4px 0 2px}
+.sum-sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.promo{display:flex;gap:8px;margin:18px 0 6px}
+.promo input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink);text-transform:uppercase}
+.promo button{font:600 .9rem var(--body);padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.promo-msg{font-size:.85rem;min-height:1.3em}
+.promo-msg.ok{color:var(--pos)}
+.promo-msg.bad{color:var(--neg)}
+.guarantee{margin-top:22px;font-size:.86rem;color:var(--muted);display:flex;gap:10px}
+.done-box{text-align:left}
+.done-box .ok-ico{width:56px;height:56px;border-radius:50%;background:var(--pos-bg);color:var(--pos);display:grid;place-items:center;margin-bottom:18px}
+.done-box p{color:var(--muted);margin-bottom:12px}
+.order-id{font-family:var(--display);font-weight:700;color:var(--ink)}
+
+@media (max-width: 1000px){
+  .nav-links,.nav-cta{display:none}
+  .menu-btn{display:inline-block}
+  .site-header.menu-open .nav-links{display:flex;position:absolute;top:70px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 16px 20px;gap:2px}
+  .site-header.menu-open .nav-cta{display:inline-flex}
+  .site-header.menu-open .dropdown{position:static;width:auto;box-shadow:none;border:0;padding:0 0 0 8px;background:transparent}
+  .hero-grid,.services,.case-grid,.quiz,.contact-grid,.about-grid,.lead-grid{grid-template-columns:1fr}
+  .sec-head{grid-template-columns:1fr;gap:16px}
+  .sec-head .lede{justify-self:start}
+  .proof-row{grid-template-columns:repeat(2,1fr)}
+  .proof-row p.intro{grid-column:1/-1;max-width:none}
+  .plans{grid-template-columns:1fr;max-width:520px}
+  .team{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr 1fr;row-gap:28px}
+  .step:nth-child(3){padding-left:0;border-left:0}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .checkout{grid-template-columns:1fr}
+  .co-side{border-left:0;border-top:1px solid var(--line);order:-1}
+  .quiz{padding:28px}
+}
+@media (max-width: 560px){
+  body{font-size:16px}
+  .wrap{padding:0 18px}
+  section.block{padding:64px 0}
+  .svc{padding:24px}
+  .svc-cols,.grid2{grid-template-columns:1fr;gap:0}
+  .svc-cols{gap:20px}
+  .seg-pick{grid-template-columns:repeat(2,1fr)}
+  .rec-row{grid-template-columns:100px 1fr 54px}
+  .steps{grid-template-columns:1fr}
+  .step,.step + .step{padding-left:0;border-left:0}
+  .team{grid-template-columns:1fr 1fr}
+  .verdicts{grid-template-columns:1fr}
+  .paymeth{grid-template-columns:1fr}
+  .co-main,.co-side{padding:24px}
+  .foot-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="wrap nav">
+    <button type="button" class="logo" data-go="inicio" aria-label="DSLJA, ir a la portada">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="16" width="6" height="14" rx="2" fill="var(--pine)"/><rect x="11" y="9" width="6" height="21" rx="2" fill="var(--pine)"/><rect x="20" y="3" width="6" height="27" rx="2" fill="var(--marker)"/></svg>
+      <span>DSLJA <small>Analytics</small></span>
+    </button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks">Menú</button>
+    <ul class="nav-links" id="navLinks">
+      <li class="has-drop">
+        <button type="button" class="nav-item drop" id="svcDrop" aria-expanded="false" aria-controls="svcMenu">Servicios</button>
+        <div class="dropdown" id="svcMenu">
+          <button type="button" data-go="segmentacion">Segmentación de clientes</button>
+          <button type="button" data-go="resenas">Reseñas</button>
+          <button type="button" data-go="recomendador">Recomendador de productos</button>
+          <button type="button" data-go="pruebas-ab">Pruebas A/B</button>
+        </div>
+      </li>
+      <li><button type="button" class="nav-item" data-go="caso">Caso de éxito</button></li>
+      <li><button type="button" class="nav-item" data-go="planes">Planes</button></li>
+      <li><button type="button" class="nav-item" data-go="nosotros">Quiénes somos</button></li>
+      <li><button type="button" class="nav-item" data-go="preguntas">Preguntas</button></li>
+      <li><button type="button" class="btn btn-primary nav-cta" data-go="contacto">Contáctenos</button></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<main>
+<div class="page" id="inicio" data-title="Inicio">
+<!-- HERO INTERACTIVO -->
+<section class="hero2">
+  <div class="wrap hero2-grid">
+    <div class="hero2-copy">
+      <h1>Tus clientes ya te están diciendo qué hacer.</h1>
+      <p class="lede">Escuchamos lo que compran y lo que escriben para decirte a quién hablar, qué le falla y qué ofrecerle. Elige una pregunta y mira cómo lo hacemos.</p>
+      <div class="q-list" role="group" aria-label="Elige una pregunta" id="qList">
+        <button type="button" data-state="seg"><span class="q-n">¿A quién nos dirigimos?</span><span class="q-s">Segmentación de clientes</span></button>
+        <button type="button" data-state="sent"><span class="q-n">¿Qué piensan?</span><span class="q-s">Escucha de reseñas</span></button>
+        <button type="button" data-state="rec"><span class="q-n">¿Qué les ofrecemos?</span><span class="q-s">Recomendador de productos</span></button>
+        <button type="button" data-state="ab"><span class="q-n">¿Funciona de verdad?</span><span class="q-s">Pruebas A/B y pilotos</span></button>
+      </div>
+    </div>
+    <div class="viz" id="vizBox">
+      <canvas id="viz" role="img" aria-label="Clientes representados como puntos"></canvas>
+      <div class="viz-cap" aria-live="polite">
+        <p class="viz-k num" id="vizK">15.224</p>
+        <p class="viz-t" id="vizT">clientes del caso Amazon India. Cada punto es un grupo de ellos.</p>
+      </div>
+      <div class="viz-steps" id="vizSteps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRUEBA SOCIAL -->
+<div class="proof">
+  <div class="wrap proof-row" style="padding-left:24px;padding-right:24px">
+    <p class="intro">Lo que medimos en nuestro proyecto con datos públicos de Amazon India</p>
+    <div class="proof-item"><b class="num">15.224</b><span>clientes analizados</span></div>
+    <div class="proof-item"><b class="num">19.658</b><span>reseñas leídas una a una</span></div>
+    <div class="proof-item"><b class="num">4</b><span>perfiles con mensaje propio</span></div>
+    <div class="proof-item"><b class="num">×30</b><span>más aciertos que recomendar al azar</span></div>
+  </div>
+</div>
+
+<!-- DEMO DE RESEÑAS -->
+<section class="block try" style="padding-top:0">
+  <div class="wrap hero-grid">
+    <div>
+      <h2>Prueba nuestra lectura de reseñas</h2>
+      <p class="lede" style="margin-top:16px">Una reseña de cuatro estrellas puede esconder un problema. Elige un ejemplo y compara lo que ve una herramienta estándar con lo que ve VADER+.</p>
+    </div>
+    <div class="review-stage" aria-live="polite">
+      <div class="review-head">
+        <span>Reseña de un cliente · <span id="revCat">Electrónica</span></span>
+        <span class="stars" id="revStars" aria-label="4 de 5 estrellas">★★★★☆</span>
+      </div>
+      <p class="review-text" id="revText"></p>
+      <p class="review-es" id="revEs"></p>
+      <div class="verdicts">
+        <div class="verdict"><small>Lectura estándar (VADER)</small><b id="revStd"></b></div>
+        <div class="verdict ours"><small>Nuestra lectura (VADER+)</small><b id="revOurs"></b></div>
+      </div>
+      <div class="review-dots" role="group" aria-label="Elegir reseña de ejemplo" id="revDots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="block" id="diagnostico" style="padding-top:0">
+  <div class="wrap">
+    <div class="quiz">
+      <div>
+        <h2>¿Por dónde empezaría tu tienda?</h2>
+        <p class="lede" style="margin-top:16px">Tres preguntas, un minuto. Te decimos qué servicio tendría más impacto ahora mismo en tu tienda.</p>
+      </div>
+      <div class="quiz-card" id="quizCard" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEAD MAGNET -->
+<section class="lead-strip" id="guia">
+  <div class="wrap lead-grid">
+    <div>
+      <h2>Guía gratuita: 5 señales en tus reseñas que anuncian una devolución</h2>
+      <p>Una vez al mes, un caso práctico de marketing con datos. Sin relleno. Te puedes dar de baja con un clic.</p>
+    </div>
+    <div>
+      <form class="lead-form" id="leadForm" novalidate>
+        <label class="sr" for="lead-email">Correo</label>
+        <input id="lead-email" type="email" placeholder="tu@correo.com" autocomplete="email">
+        <button class="btn" type="submit">Recibir la guía</button>
+      </form>
+      <p class="lead-msg" id="leadMsg" role="status"></p>
+    </div>
+  </div>
+</section>
+</div>
+<div class="page" id="segmentacion" data-title="Segmentación de clientes">
+<section class="block">
+  <div class="wrap svc-page">
+    <div class="svc-main">
+      <p class="svc-q">¿A quién nos dirigimos?</p>
+      <h1 class="page-h1">Segmentación de clientes</h1>
+      <p class="lede">Deja de enviar el mismo mensaje a todos tus clientes. Los agrupamos según lo que compran, cuánto pagan, cuánto descuento esperan y cómo valoran, y cada grupo sale con un nombre, su peso y un mensaje de marketing listo para usar.</p>
+      <div class="svc-cols">
+        <div><h3>Qué recibes</h3><ul class="dash"><li>Perfiles de cliente con su peso y rasgos clave</li><li>Un mensaje y un canal recomendados por perfil</li><li>Pruebas de estabilidad para que los grupos no cambien cada mes</li></ul></div>
+        <div><h3>Cómo trabajamos</h3><ul class="dash"><li>Limpieza de precios, descuentos y categorías</li><li>Agrupación K-Means probando de 2 a 10 grupos</li><li>Entrega en 4 semanas</li></ul></div>
+      </div>
+    </div>
+    <aside class="svc-side">
+      <p class="ev-num num">33 % y 32 %</p>
+      <p class="ev-txt">En nuestro caso, un tercio de los clientes buscaba descuentos grandes y otro tercio, productos caros con rebajas pequeñas. Un único mensaje desaprovechaba a ambos.</p>
+      <p class="svc-price">Desde <b class="num">7.500 €</b> por proyecto</p>
+      <button class="btn btn-primary" data-checkout="seg">Contratar segmentación de clientes</button>
+      <a class="btn btn-ghost" href="#contacto">Pedir presupuesto</a>
+    </aside>
+  </div>
+  <div class="wrap other-svc"><p>Otros servicios</p><div><a href="#resenas">Escucha de reseñas</a><a href="#recomendador">Recomendador de productos</a><a href="#pruebas-ab">Pruebas A/B y pilotos</a></div></div>
+</section>
+</div>
+<div class="page" id="resenas" data-title="Escucha de reseñas">
+<section class="block">
+  <div class="wrap svc-page">
+    <div class="svc-main">
+      <p class="svc-q">¿Qué piensan?</p>
+      <h1 class="page-h1">Escucha de reseñas</h1>
+      <p class="lede">Las herramientas estándar ven «works well» y marcan la reseña como positiva. Nuestro método VADER+ entiende conectores como <em>but</em> o <em>however</em> y el vocabulario de comercio (<em>defective</em>, <em>overpriced</em>), así que separa las reseñas mixtas: las que te dicen exactamente qué corregir.</p>
+      <div class="svc-cols">
+        <div><h3>Qué recibes</h3><ul class="dash"><li>Tono por categoría y por perfil de cliente</li><li>Alertas de expresiones como «stopped working»</li><li>Lista de productos con más reseñas mixtas</li></ul></div>
+        <div><h3>Cómo trabajamos</h3><ul class="dash"><li>Recuperación fiable de cada reseña y su autor</li><li>Revisión manual de una muestra para medir el acierto</li><li>Informe mensual o panel actualizado</li></ul></div>
+      </div>
+    </div>
+    <aside class="svc-side">
+      <p class="ev-num num">6 % → 27 %</p>
+      <p class="ev-txt">Reseñas neutras o mixtas detectadas con la lectura estándar frente a VADER+, sobre 19.658 opiniones.</p>
+      <p class="svc-price">Desde <b class="num">6.500 €</b> por proyecto</p>
+      <button class="btn btn-primary" data-checkout="sent">Contratar escucha de reseñas</button>
+      <a class="btn btn-ghost" href="#contacto">Pedir presupuesto</a>
+    </aside>
+  </div>
+  <div class="wrap other-svc"><p>Otros servicios</p><div><a href="#segmentacion">Segmentación de clientes</a><a href="#recomendador">Recomendador de productos</a><a href="#pruebas-ab">Pruebas A/B y pilotos</a></div></div>
+</section>
+</div>
+<div class="page" id="recomendador" data-title="Recomendador de productos">
+<section class="block">
+  <div class="wrap svc-page">
+    <div class="svc-main">
+      <p class="svc-q">¿Qué les ofrecemos?</p>
+      <h1 class="page-h1">Recomendador de productos</h1>
+      <p class="lede">Un recomendador híbrido que combina lo que el producto es (nombre, categoría, descripción) con su posicionamiento (precio, descuento, valoración). Así no sugiere una funda de 3 € a quien compra un móvil de gama alta, y cada sugerencia se puede explicar al equipo comercial.</p>
+      <div class="svc-cols">
+        <div><h3>Qué recibes</h3><ul class="dash"><li>Módulo «también te puede interesar» para tu web</li><li>Filtros por categoría y precio máximo</li><li>Evaluación con tus propios clientes antes de lanzarlo</li></ul></div>
+        <div><h3>Cómo trabajamos</h3><ul class="dash"><li>Comparamos variantes sencillas y complejas</li><li>Elegimos la que rinde, no la más llamativa</li><li>Entrega en 6 a 8 semanas</li></ul></div>
+      </div>
+    </div>
+    <aside class="svc-side">
+      <p class="ev-num num">18,8 %</p>
+      <p class="ev-txt">Aciertos entre las 10 primeras sugerencias, frente a un 0,6 % al azar. La calidad del orden sube del 14,3 % al 16,2 % al tener en cuenta el precio.</p>
+      <p class="svc-price">Desde <b class="num">14.000 €</b> por proyecto</p>
+      <button class="btn btn-primary" data-checkout="rec">Contratar recomendador de productos</button>
+      <a class="btn btn-ghost" href="#contacto">Pedir presupuesto</a>
+    </aside>
+  </div>
+  <div class="wrap other-svc"><p>Otros servicios</p><div><a href="#segmentacion">Segmentación de clientes</a><a href="#resenas">Escucha de reseñas</a><a href="#pruebas-ab">Pruebas A/B y pilotos</a></div></div>
+</section>
+</div>
+<div class="page" id="pruebas-ab" data-title="Pruebas A/B y pilotos">
+<section class="block">
+  <div class="wrap svc-page">
+    <div class="svc-main">
+      <p class="svc-q">¿Funciona de verdad?</p>
+      <h1 class="page-h1">Pruebas A/B y pilotos</h1>
+      <p class="lede">Ninguna mejora cuenta hasta que gana a un grupo de control. Medimos campañas por perfil frente a un mensaje genérico, y el recomendador nuevo frente al actual, y te decimos si la diferencia es real o casualidad.</p>
+      <div class="svc-cols">
+        <div><h3>Qué recibes</h3><ul class="dash"><li>Diseño del experimento y tamaño de muestra</li><li>Seguimiento de conversión, ticket medio y margen</li><li>Informe de decisión: escalar, ajustar o descartar</li></ul></div>
+        <div><h3>Cómo trabajamos</h3><ul class="dash"><li>Conectamos con tu tienda y tu analítica web</li><li>Pruebas de 2 a 6 semanas</li><li>Incluido en el plan Integral</li></ul></div>
+      </div>
+    </div>
+    <aside class="svc-side">
+      <p class="ev-num num">+0,01 pts</p>
+      <p class="ev-txt">Lo que aportó añadir sentimiento al recomendador en nuestro caso. Por eso medimos antes de complicar: más tecnología no siempre es más negocio.</p>
+      <p class="svc-price">Desde <b class="num">3.500 €</b> por prueba</p>
+      <button class="btn btn-primary" data-checkout="ab">Contratar pruebas A/B y pilotos</button>
+      <a class="btn btn-ghost" href="#contacto">Pedir presupuesto</a>
+    </aside>
+  </div>
+  <div class="wrap other-svc"><p>Otros servicios</p><div><a href="#segmentacion">Segmentación de clientes</a><a href="#resenas">Escucha de reseñas</a><a href="#recomendador">Recomendador de productos</a></div></div>
+</section>
+</div>
+<div class="page" id="caso" data-title="Caso de éxito">
+<!-- CASO -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1 class="page-h1">Caso de éxito: Amazon India, de 3.015 filas a cuatro planes de acción</h1>
+      <p class="lede">Partimos de un dataset público de Kaggle con productos, precios, descuentos y reseñas. Esto es lo que encontramos. Pulsa cada perfil.</p>
+    </div>
+    <div class="case-grid">
+      <div class="panel">
+        <h3>Quiénes son y qué opinan</h3>
+        <p class="sub">Cuatro perfiles sobre 15.224 clientes, con el tono de sus reseñas.</p>
+        <div class="seg-pick" role="group" aria-label="Perfiles de cliente" id="segPick"></div>
+        <p class="seg-name" id="segName"></p>
+        <div class="seg-stats" id="segStats"></div>
+        <div class="seg-bar" id="segBar" aria-hidden="true"></div>
+        <div class="seg-legend"><span style="--c:var(--pos)">Positivas</span><span style="--c:var(--mix)">Neutras o mixtas</span><span style="--c:var(--neg)">Negativas</span></div>
+        <p class="sr" id="segBarText"></p>
+        <div class="seg-msg"><small>Prioridad comercial</small><p id="segMsg"></p></div>
+      </div>
+      <div class="panel">
+        <h3>Qué les ofrecemos</h3>
+        <p class="sub">Aciertos entre las 10 primeras sugerencias del recomendador híbrido, con 3.874 clientes evaluados.</p>
+        <div class="rec-chart" id="recChart"></div>
+        <div class="callout-30"><b>×30</b><p>El recomendador acierta el 18,8 % de las veces; elegir 10 productos al azar entre 1.611 acertaría el 0,6 %.</p></div>
+        <p class="case-note">Proyecto académico con datos públicos ampliados con registros sintéticos. Las cifras miden el método, no ventas reales de Amazon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="page" id="planes" data-title="Planes">
+<!-- PLANES -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1 class="page-h1">Planes para cada etapa de tu tienda</h1>
+      <p class="lede">Precios sin IGIC. Tras el compromiso mínimo, puedes cambiar de plan o cancelar con un mes de aviso.</p>
+    </div>
+    <div class="billing" role="group" aria-label="Periodo de facturación">
+      <button aria-pressed="true" data-bill="m">Mensual</button>
+      <button aria-pressed="false" data-bill="y">Anual <em>−15 %</em></button>
+    </div>
+    <div class="plans" id="plans"></div>
+    <p class="plans-foot">¿Necesitas algo a medida, como un solo servicio o un volumen grande de reseñas? <a href="#contacto">Escríbenos</a> y te preparamos un presupuesto.</p>
+  </div>
+</section>
+
+</div>
+<div class="page" id="nosotros" data-title="Quiénes somos">
+<!-- NOSOTROS -->
+<section class="block">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <h1 class="page-h1">Somos DSLJA, cinco ingenieras e ingenieros de datos de Gran Canaria</h1>
+      </div>
+      <div>
+        <p class="lede">Nos formamos en el Grado en Ciencia e Ingeniería de Datos de la ULPGC. Fundamos DSLJA con una idea sencilla: el valor del análisis de datos no está en construir modelos, sino en traducir sus resultados a decisiones que cualquier equipo pueda entender y probar.</p>
+        <div class="values" style="margin-top:28px">
+          <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg><p><b>Explicamos cada cifra</b><span>Si no se puede contar en una reunión, no lo entregamos.</span></p></div>
+          <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg><p><b>Lo sencillo primero</b><span>Cada mejora compite contra una alternativa simple y debe justificar su coste.</span></p></div>
+          <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg><p><b>Honestos con los límites</b><span>Te decimos qué está probado y qué falta por validar.</span></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="team" id="team"></div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Cómo pasamos del prototipo a decisiones reales</h2>
+      <p class="lede">Cuatro fases. Cada una termina con una pregunta respondida y una cifra que la respalda, para que decidas si seguir.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><p class="step-n">1</p><h3>Diagnóstico</h3><p>Revisamos tus datos: qué hay, qué falta y qué se puede responder con ellos.</p><p class="proofline">Semanas 1 y 2 · primera reunión sin coste</p></div>
+      <div class="step"><p class="step-n">2</p><h3>Validar</h3><p>Limpiamos, sustituimos supuestos por datos reales de pedidos y revisamos a mano una muestra de reseñas.</p><p class="proofline">Medimos calidad del dato y acierto del análisis</p></div>
+      <div class="step"><p class="step-n">3</p><h3>Experimentar</h3><p>Lanzamos campañas por perfil y el recomendador frente a un grupo de control.</p><p class="proofline">Clics, conversión, margen y efecto adicional</p></div>
+      <div class="step"><p class="step-n">4</p><h3>Escalar</h3><p>Llevamos lo que funciona a fichas de producto, comunicaciones y tu web, vigilando cada categoría.</p><p class="proofline">Mejora sostenida, devoluciones y satisfacción</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="page" id="preguntas" data-title="Preguntas frecuentes">
+<!-- FAQ -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><h1 class="page-h1">Preguntas frecuentes</h1><p class="lede">Si la tuya no está aquí, te respondemos en el formulario de contacto.</p></div>
+    <div class="faq">
+      <details><summary>¿Qué datos necesitáis de mi tienda?</summary><p>Con el catálogo (precio, descuento, categoría), las valoraciones y el texto de las reseñas ya podemos segmentar y analizar opiniones. Para medir ventas reales necesitamos además los pedidos. No usamos datos personales como edad o ingresos.</p></details>
+      <details><summary>¿Funciona si mis reseñas están en español?</summary><p>Sí. VADER+ nació para reseñas cortas en inglés y lo adaptamos al idioma de tu tienda con un diccionario de comercio propio y una revisión manual de muestra para medir el acierto.</p></details>
+      <details><summary>¿En cuánto tiempo veré resultados?</summary><p>El diagnóstico se entrega en dos semanas. La segmentación, en cuatro. Los resultados de negocio llegan con la primera prueba A/B, normalmente entre el primer y el segundo mes.</p></details>
+      <details><summary>¿Y si el análisis no mejora mis ventas?</summary><p>Por eso medimos siempre frente a un grupo de control. Si una mejora no supera a la alternativa sencilla, te lo decimos y no la escalamos. En el plan Diagnóstico, si no encontramos al menos tres oportunidades accionables, te devolvemos el importe.</p></details>
+      <details><summary>¿Mis datos están seguros?</summary><p>Trabajamos con datos seudonimizados, firmamos un acuerdo de encargo de tratamiento conforme al RGPD y eliminamos las copias al cerrar el proyecto.</p></details>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="page" id="contacto" data-title="Contáctenos">
+<!-- CONTACTO -->
+<section class="block">
+  <div class="wrap contact-grid">
+    <div>
+      <h1 class="page-h1">Contáctenos</h1>
+      <p class="lede" style="margin-top:16px">Cuéntanos qué vende tu tienda y qué te preocupa. Te respondemos en menos de 24 horas laborables con una propuesta de primera reunión.</p>
+      <div class="contact-info">
+        <div><small>Correo</small><b>hola@dslja.es</b></div>
+        <div><small>Teléfono</small><b>+34 928 000 000</b></div>
+        <div><small>Oficina</small><b>Campus de Tafira, Las Palmas de Gran Canaria</b></div>
+        <div><small>Horario</small><b>Lunes a viernes, de 9:00 a 17:00 (hora canaria)</b></div>
+      </div>
+    </div>
+    <form class="card" id="contactForm" novalidate>
+      <div class="grid2">
+        <div class="field"><label for="c-name">Nombre</label><input id="c-name" name="name" autocomplete="name" required><span class="err"></span></div>
+        <div class="field"><label for="c-company">Empresa o tienda</label><input id="c-company" name="company" autocomplete="organization"><span class="err"></span></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="c-email">Correo</label><input id="c-email" name="email" type="email" autocomplete="email" required><span class="err"></span></div>
+        <div class="field"><label for="c-size">Clientes al año</label><select id="c-size" name="size"><option>Menos de 1.000</option><option selected>1.000 – 10.000</option><option>10.000 – 100.000</option><option>Más de 100.000</option></select></div>
+      </div>
+      <fieldset class="field">
+        <legend>¿Qué te interesa?</legend>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="svc" value="Segmentación" id="ck-seg"><span>Segmentación</span></label>
+          <label class="chip"><input type="checkbox" name="svc" value="Reseñas" id="ck-sent"><span>Escucha de reseñas</span></label>
+          <label class="chip"><input type="checkbox" name="svc" value="Recomendador" id="ck-rec"><span>Recomendador</span></label>
+          <label class="chip"><input type="checkbox" name="svc" value="Pruebas A/B" id="ck-ab"><span>Pruebas A/B</span></label>
+          <label class="chip"><input type="checkbox" name="svc" value="No lo sé" id="ck-ns"><span>Aún no lo sé</span></label>
+        </div>
+      </fieldset>
+      <div class="field"><label for="c-msg">Mensaje</label><textarea id="c-msg" name="msg" required placeholder="Por ejemplo: vendemos accesorios de electrónica y muchas reseñas mencionan que se rompen pronto."></textarea><span class="err"></span></div>
+      <label class="check"><input type="checkbox" id="c-legal" required><span>Acepto que DSLJA use estos datos para responder a mi consulta.</span></label>
+      <button class="btn btn-primary" type="submit">Enviar consulta</button>
+      <div class="form-ok" id="formOk" role="status"></div>
+    </form>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <span class="logo"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="16" width="6" height="14" rx="2" fill="var(--pine)"/><rect x="11" y="9" width="6" height="21" rx="2" fill="var(--pine)"/><rect x="20" y="3" width="6" height="27" rx="2" fill="var(--marker)"/></svg><span>DSLJA</span></span>
+        <p>Datos de clientes convertidos en decisiones de marketing que se pueden probar.</p>
+      </div>
+      <div><h4>Contacto</h4><ul><li>hola@dslja.es</li><li>+34 928 000 000</li></ul></div>
+      <div><h4>Oficina</h4><ul><li>Campus de Tafira</li><li>Las Palmas de Gran Canaria</li></ul></div>
+      <div><h4>Privacidad</h4><ul><li><button class="linklike" id="openCookies" style="color:inherit;padding:0;text-decoration:none">Preferencias de cookies</button></li></ul></div>
+    </div>
+    <div class="foot-legal">
+      <span>© 2026 DSLJA. Las Palmas de Gran Canaria.</span>
+      <span>Proyecto académico de Marketing Digital para Ciencia de Datos (ULPGC). Empresa, precios y pasarela de pago ficticios.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- COOKIES -->
+<div class="cookie" id="cookie" role="dialog" aria-labelledby="cookieTitle">
+  <h3 id="cookieTitle" style="font-size:1.1rem">Tú decides qué medimos</h3>
+  <p>Usamos cookies técnicas para que la web funcione y, si aceptas, de analítica para saber qué secciones son útiles. No vendemos datos.</p>
+  <div class="cookie-opts" id="cookieOpts">
+    <label><input type="checkbox" checked disabled> Técnicas (siempre activas)</label>
+    <label><input type="checkbox" id="ckAnalytics"> Analítica</label>
+    <label><input type="checkbox" id="ckMarketing"> Marketing y remarketing</label>
+  </div>
+  <div class="cookie-actions">
+    <button class="btn btn-primary" id="ckAll">Aceptar todas</button>
+    <button class="btn btn-ghost" id="ckNone">Solo técnicas</button>
+    <button class="linklike" id="ckConfig">Configurar</button>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+  <div class="checkout">
+    <button class="co-close" id="coClose" aria-label="Cerrar el pago">×</button>
+    <div class="co-main">
+      <div class="demo-flag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Pasarela de demostración.</b> No se realiza ningún cargo y los datos no salen de tu navegador. Puedes usar la tarjeta 4242 4242 4242 4242.</span></div>
+      <ol class="co-steps" id="coSteps"><li class="active">1. Tus datos</li><li>2. Pago</li><li>3. Confirmación</li></ol>
+
+      <div class="co-pane" id="coPane1">
+        <h3 id="coTitle">Tus datos de facturación</h3>
+        <div class="grid2">
+          <div class="field"><label for="b-name">Nombre y apellidos</label><input id="b-name" autocomplete="name"><span class="err"></span></div>
+          <div class="field"><label for="b-email">Correo</label><input id="b-email" type="email" autocomplete="email"><span class="err"></span></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="b-company">Empresa</label><input id="b-company" autocomplete="organization"></div>
+          <div class="field"><label for="b-nif">NIF / CIF</label><input id="b-nif" placeholder="B12345678"></div>
+        </div>
+        <div class="field"><label for="b-region">Territorio fiscal</label><select id="b-region"><option value="igic">Canarias (IGIC 7 %)</option><option value="iva">Península y Baleares (IVA 21 %)</option></select></div>
+        <div class="co-nav"><span></span><button class="btn btn-primary" id="coNext1">Continuar al pago</button></div>
+      </div>
+
+      <div class="co-pane" id="coPane2" hidden>
+        <h3>Método de pago</h3>
+        <div class="paymeth" role="radiogroup" aria-label="Método de pago">
+          <label><input type="radio" name="pm" value="card" checked><span>Tarjeta<small>Visa, Mastercard</small></span></label>
+          <label><input type="radio" name="pm" value="bizum"><span>Bizum<small>Con tu móvil</small></span></label>
+          <label><input type="radio" name="pm" value="sepa"><span>Domiciliación<small>SEPA</small></span></label>
+        </div>
+        <div id="pmCard">
+          <div class="field"><label for="p-card">Número de tarjeta</label><input id="p-card" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="19"><span class="err"></span></div>
+          <div class="grid2">
+            <div class="field"><label for="p-exp">Caducidad</label><input id="p-exp" inputmode="numeric" autocomplete="off" placeholder="MM/AA" maxlength="5"><span class="err"></span></div>
+            <div class="field"><label for="p-cvc">CVC</label><input id="p-cvc" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"><span class="err"></span></div>
+          </div>
+        </div>
+        <div id="pmBizum" hidden>
+          <div class="field"><label for="p-phone">Móvil asociado a Bizum</label><input id="p-phone" inputmode="tel" autocomplete="off" placeholder="600 000 000"><span class="err"></span></div>
+        </div>
+        <div id="pmSepa" hidden>
+          <div class="field"><label for="p-iban">IBAN</label><input id="p-iban" autocomplete="off" placeholder="ES00 0000 0000 0000 0000 0000"><span class="err"></span></div>
+        </div>
+        <label class="check"><input type="checkbox" id="p-terms"><span>Acepto las condiciones del servicio. La suscripción se renueva automáticamente y, tras el compromiso mínimo, puedo cancelarla con un mes de aviso.</span></label>
+        <div class="co-nav"><button class="btn btn-ghost" id="coBack2">Volver</button><button class="btn btn-primary" id="coPay">Pagar</button></div>
+      </div>
+
+      <div class="co-pane" id="coPane3" hidden>
+        <div class="done-box">
+          <div class="ok-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg></div>
+          <h3>Pedido confirmado</h3>
+          <p>Número de pedido <span class="order-id" id="orderId"></span>. Te hemos preparado la factura a nombre de <b id="doneName"></b>.</p>
+          <p>Siguiente paso: en las próximas 24 horas laborables te escribimos a <b id="doneEmail"></b> para fijar la reunión de arranque.</p>
+          <div class="co-nav"><span></span><button class="btn btn-primary" id="coFinish">Volver a la web</button></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="co-side" aria-label="Resumen del pedido">
+      <p style="color:var(--muted);font-size:.9rem">Tu pedido</p>
+      <p class="sum-plan" id="sumPlan"></p>
+      <p class="sum-sub" id="sumSub"></p>
+      <div id="sumLines"></div>
+      <div class="promo"><label class="sr" for="promo">Código promocional</label><input id="promo" placeholder="Código promocional"><button id="promoBtn">Aplicar</button></div>
+      <p class="promo-msg" id="promoMsg" role="status"></p>
+      <p class="guarantee"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span>Pago seguro. Tras el compromiso mínimo, cancela con un mes de aviso.</span></p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const eur = n => {
+    const [i, d] = (Math.round(n*100)/100).toFixed(n%1 ? 2 : 0).split(".");
+    return i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (d ? "," + d : "") + " €";
+  };
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+
+  /* ---------- Google Analytics 4 (solo con consentimiento) ----------
+     1. Crea una propiedad en analytics.google.com y copia el ID de medición (G-...).
+     2. Pégalo aquí abajo. Mientras sea G-XXXXXXXXXX no se carga nada. */
+  const GA_ID = "G-XXXXXXXXXX";
+  let gaOn = false;
+  function analyticsAllowed(){
+    const v = store.get("dslja-cookies");
+    if (v === "all") return true;
+    try { return !!JSON.parse(v).a; } catch(e){ return false; }
+  }
+  function loadGA(){
+    if (gaOn || !/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === "G-XXXXXXXXXX") return;
+    gaOn = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", GA_ID, { send_page_view:false, anonymize_ip:true });
+    const sc = document.createElement("script");
+    sc.async = true; sc.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+    document.head.appendChild(sc);
+    if (current) pageView(current);
+  }
+  function track(name, params){ if (gaOn && window.gtag) gtag("event", name, params || {}); }
+  function pageView(h){
+    track("page_view", { page_title: (h === "inicio" ? "Inicio" : h), page_location: location.origin + location.pathname + "#" + h, page_path: "/" + h });
+  }
+
+  /* ---------- Menú y páginas ---------- */
+  const header = $(".site-header");
+  const drop = $("#svcDrop"), menu = $("#svcMenu"), menuBtn = $("#menuBtn");
+  const pages = $$(".page");
+  const svcRoutes = ["segmentacion","resenas","recomendador","pruebas-ab"];
+  let current = null;
+  function closeMenus(){
+    header.classList.remove("menu-open"); menu.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded","false"); drop.setAttribute("aria-expanded","false");
+  }
+  function show(h){
+    if (!pages.some(p => p.id === h)) h = "inicio";
+    pages.forEach(p => p.classList.toggle("active", p.id === h));
+    $$("#navLinks [data-go]").forEach(b => {
+      if (b.dataset.go === h) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+    });
+    drop.classList.toggle("current", svcRoutes.includes(h));
+    try { window.scrollTo(0,0); } catch(e){}
+    current = h;
+    pageView(h);
+  }
+  function go(h){
+    closeMenus();
+    show(h);
+  }
+  menuBtn.addEventListener("click", () => {
+    const open = header.classList.toggle("menu-open");
+    menuBtn.setAttribute("aria-expanded", open);
+  });
+  drop.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = menu.classList.toggle("open");
+    drop.setAttribute("aria-expanded", open);
+  });
+  // Un único manejador para todo: botones con data-go y enlaces internos #pagina
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-go], a[href^='#']");
+    if (t){
+      const h = t.dataset.go || t.getAttribute("href").slice(1);
+      if (pages.some(p => p.id === h)){ e.preventDefault(); go(h); return; }
+    }
+    if (!e.target.closest(".has-drop")){ menu.classList.remove("open"); drop.setAttribute("aria-expanded","false"); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
+  // La página no escribe ni escucha la dirección: el visor puede restablecerla y devolvernos a la portada.
+  // Solo se lee una vez al cargar, por si alguien abre index.html#planes directamente.
+  let first = ""; try { first = location.hash.slice(1); } catch(e){}
+  show(first);
+  if (analyticsAllowed()) loadGA();
+
+
+  /* ---------- Portada: visualización de clientes ---------- */
+  try { (function(){
+    const canvas = $("#viz"), box = $("#vizBox");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const cs = getComputedStyle(document.documentElement);
+    const C = n => cs.getPropertyValue(n).trim();
+    const hex = h => { h = h.replace("#",""); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); };
+    const COL = {
+      idle: hex(C("--muted")), pine: hex(C("--pine")), blue: hex("#4F7CC9"), neg: hex(C("--neg")),
+      mark: hex("#D9A514"), pos: hex(C("--pos")), mix: hex(C("--mix")), line: hex(C("--line"))
+    };
+    const segInfo = [
+      { label:"S1 · Buscadores de precio", pct:32.8, col:"pine" },
+      { label:"S3 · Producto de mayor precio", pct:31.8, col:"blue" },
+      { label:"S0 · Experiencia mejorable", pct:19.0, col:"neg" },
+      { label:"S2 · Multicompra", pct:16.4, col:"mark" }
+    ];
+    const sentInfo = [ { label:"Positivas", pct:55.1, col:"pos" }, { label:"Mixtas o neutras", pct:26.9, col:"mix" }, { label:"Negativas", pct:17.9, col:"neg" } ];
+    const caps = {
+      idle:{ k:"15.224", t:"clientes del caso Amazon India. Cada punto representa a un grupo de ellos.", go:"#caso", gt:"Ver el caso de éxito", aria:"Puntos dispersos que representan a los clientes." },
+      seg:{ k:"4 perfiles", t:"Agrupamos a los clientes por precio, descuento y valoración. Cada perfil recibe su propio mensaje.", go:"#segmentacion", gt:"Ver segmentación", aria:"Los puntos se agrupan en cuatro perfiles: S1 32,8 %, S3 31,8 %, S0 19 %, S2 16,4 %." },
+      sent:{ k:"27 % mixtas", t:"VADER+ separa las reseñas «sí, pero…» que una lectura estándar da por positivas.", go:"#resenas", gt:"Ver escucha de reseñas", aria:"Los puntos se ordenan por tono: 55 % positivas, 27 % mixtas, 18 % negativas." },
+      rec:{ k:"×30", t:"Diez productos afines para cada cliente. Acierta el 18,8 % de las veces; al azar, el 0,6 %.", go:"#recomendador", gt:"Ver recomendador", aria:"Un cliente conectado con sus diez productos recomendados." },
+      ab:{ k:"A / B", t:"Cada mejora compite con un grupo de control antes de escalarla. Simulación ilustrativa.", go:"#pruebas-ab", gt:"Ver pruebas A/B", aria:"Los puntos se dividen en un grupo de control y un grupo de prueba." }
+    };
+    const order = ["seg","sent","rec","ab"];
+    let W=0, H=0, dpr=1, N=0, dots=[], state="idle", stateAt=0, labelA=0, hoverLock=false, autoIdx=-1, autoTimer=null, recPick=null;
+    const AUTO_MS = 5000;
+    // pseudoaleatorio estable
+    let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+    function build(){
+      const r = box.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio||1, 2);
+      W = r.width; H = r.height;
+      canvas.width = W*dpr; canvas.height = H*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const want = W < 500 ? 260 : 420;
+      if (dots.length !== want){
+        seed = 7; dots = [];
+        for (let i=0;i<want;i++){
+          dots.push({ x:rnd()*W, y:rnd()*H, tx:0, ty:0, bx:rnd(), by:rnd(), ph:rnd()*6.28, sp:.4+rnd()*.6,
+                      c:COL.idle.slice(), tc:COL.idle, a:.5, ta:.5, r:3, tr:3, delay:rnd()*350, seg:0, sent:0, grp:0, hit:false });
+        }
+        N = want;
+        // reparto por proporciones
+        let k=0; segInfo.forEach((g,gi) => { const n = Math.round(g.pct/100*N); for (let j=0;j<n && k<N;j++) dots[k++].seg = gi; }); while(k<N) dots[k++].seg = 3;
+        k=0; sentInfo.forEach((g,gi) => { const n = Math.round(g.pct/100*N); for (let j=0;j<n && k<N;j++) dots[k++].sent = gi; }); while(k<N) dots[k++].sent = 2;
+        // mezclar para que la asignación no siga el índice
+        const sh = dots.map((d,i) => i).sort(() => rnd()-.5);
+        const segs = sh.map(i => dots[i].seg); dots.forEach((d,i) => d.seg = segs[i]);
+        dots.forEach((d,i) => { d.grp = i % 2; d.hit = rnd() < (d.grp ? .2 : .08); });
+      }
+      setTargets(true);
+    }
+
+    const pad = () => ({ top: 56, bottom: W < 560 ? 150 : 110, side: 28 });
+    function phyllo(n, cx, cy, sp){ const out=[]; for (let i=0;i<n;i++){ const a=i*2.39996, r=sp*Math.sqrt(i+.5); out.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]); } return out; }
+
+    function setTargets(instant){
+      const P = pad(), iw = W - P.side*2, ih = H - P.top - P.bottom;
+      stateAt = performance.now();
+      if (state === "idle"){
+        dots.forEach(d => { d.tx = P.side + d.bx*iw; d.ty = P.top + d.by*ih; d.tc = COL.idle; d.ta = .45; d.tr = 3; });
+      }
+      if (state === "seg"){
+        const cols = W < 560 ? 2 : 2;
+        const centers = [[.27,.30],[.73,.30],[.27,.78],[.73,.78]].map(([x,y]) => [P.side + x*iw, P.top + y*ih]);
+        const counts = [0,0,0,0]; dots.forEach(d => counts[d.seg]++);
+        const sp = Math.min(iw/2, ih/2) * .42 / Math.sqrt(Math.max(...counts));
+        const pos = counts.map((n,i) => phyllo(n, centers[i][0], centers[i][1], sp));
+        const used = [0,0,0,0];
+        dots.forEach(d => { const p = pos[d.seg][used[d.seg]++]; d.tx = p[0]; d.ty = p[1]; d.tc = COL[segInfo[d.seg].col]; d.ta = .9; d.tr = Math.max(2.2, sp*.42); });
+        segInfo.forEach((g,i) => { g.cx = centers[i][0]; g.cy = centers[i][1]; g.rad = sp*Math.sqrt(counts[i]); });
+      }
+      if (state === "sent"){
+        const rows = 14, cols = Math.ceil(N/rows);
+        const cell = Math.min(iw/cols, ih/rows);
+        const ox = P.side + (iw - cell*cols)/2, oy = P.top + (ih - cell*rows)/2 + 10;
+        const sorted = dots.slice().sort((a,b) => a.sent - b.sent);
+        sorted.forEach((d,i) => { const c = Math.floor(i/rows), r = i % rows; d.tx = ox + c*cell + cell/2; d.ty = oy + r*cell + cell/2; d.tc = COL[sentInfo[d.sent].col]; d.ta = .9; d.tr = cell*.36; });
+        let i0 = 0; sentInfo.forEach(g => { const n = sorted.filter(d => d.sent === sentInfo.indexOf(g)).length; const c0 = Math.floor(i0/rows), c1 = Math.floor((i0+n-1)/rows); g.x0 = ox + c0*cell; g.x1 = ox + (c1+1)*cell; g.y = oy; i0 += n; });
+      }
+      if (state === "rec"){
+        dots.forEach(d => { d.tx = P.side + d.bx*iw; d.ty = P.top + d.by*ih; });
+        const cx = W/2, cy = P.top + ih/2;
+        let best = 0, bd = 1e9; dots.forEach((d,i) => { const q = (d.tx-cx)**2 + (d.ty-cy)**2; if (q < bd){ bd = q; best = i; } });
+        const me = dots[best];
+        const R = Math.min(iw, ih) * .34, rMin = R * .35;
+        const near = dots.map((d,i) => [i, Math.hypot(d.tx-me.tx, d.ty-me.ty)]).filter(([i,q]) => i !== best && q > rMin && q < R).sort(() => rnd()-.5).slice(0,10).map(x => x[0]);
+        recPick = { me: best, near, R };
+        dots.forEach((d,i) => { d.tc = COL.line; d.ta = .9; d.tr = 3; });
+        near.forEach(i => { dots[i].tc = COL.pine; dots[i].tr = 5; });
+        me.tc = COL.mark; me.tr = 9;
+      }
+      if (state === "ab"){
+        const half = [[.27,.48],[.73,.48]].map(([x,y]) => [P.side + x*iw, P.top + y*ih]);
+        const counts = [0,0]; dots.forEach(d => counts[d.grp]++);
+        const sp = Math.min(iw/2, ih) * .40 / Math.sqrt(Math.max(...counts));
+        const pos = counts.map((n,i) => phyllo(n, half[i][0], half[i][1], sp)); const used = [0,0];
+        dots.forEach(d => { const p = pos[d.grp][used[d.grp]++]; d.tx = p[0]; d.ty = p[1]; d.tc = d.hit ? COL.pine : COL.line; d.ta = .95; d.tr = Math.max(2.2, sp*.42); });
+        caps.ab.centers = half; caps.ab.rad = sp*Math.sqrt(Math.max(...counts));
+      }
+      if (instant || reduce) dots.forEach(d => { d.x = d.tx; d.y = d.ty; d.c = d.tc.slice(); d.a = d.ta; d.r = d.tr; });
+      labelA = (instant || reduce) ? 1 : 0;
+    }
+
+    function setState(st, fromUser){
+      if (st === state) return;
+      state = st;
+      const c = caps[st];
+      $("#vizK").textContent = c.k; $("#vizT").textContent = c.t;
+      canvas.setAttribute("aria-label", c.aria);
+      $$("#qList button").forEach(a => a.classList.toggle("on", a.dataset.state === st));
+      const steps = $$("#vizSteps i");
+      steps.forEach((s,i) => { s.classList.remove("on"); void s.offsetWidth; });
+      const idx = order.indexOf(st); if (idx >= 0) steps[idx].classList.add("on");
+      setTargets(false);
+    }
+
+    function draw(t){
+      ctx.clearRect(0,0,W,H);
+      const since = t - stateAt;
+      const k = reduce ? 1 : .085;
+      const drift = state === "idle" && !reduce;
+      if (state === "rec" && recPick){
+        const me = dots[recPick.me]; const prog = Math.min(1, Math.max(0, (since-500)/700));
+        ctx.strokeStyle = C("--pine"); ctx.globalAlpha = .45; ctx.lineWidth = 1.2;
+        recPick.near.forEach(i => { const d = dots[i]; ctx.beginPath(); ctx.moveTo(me.x, me.y); ctx.lineTo(me.x + (d.x-me.x)*prog, me.y + (d.y-me.y)*prog); ctx.stroke(); });
+        ctx.globalAlpha = 1;
+      }
+      for (const d of dots){
+        if (since > d.delay || reduce){
+          d.x += (d.tx - d.x)*k; d.y += (d.ty - d.y)*k; d.r += (d.tr - d.r)*k; d.a += (d.ta - d.a)*k;
+          for (let j=0;j<3;j++) d.c[j] += (d.tc[j] - d.c[j])*k;
+        }
+        let x = d.x, y = d.y;
+        if (drift){ x += Math.sin(t/1000*d.sp + d.ph)*7; y += Math.cos(t/1300*d.sp + d.ph)*7; }
+        ctx.globalAlpha = d.a;
+        ctx.fillStyle = "rgb(" + (d.c[0]|0) + "," + (d.c[1]|0) + "," + (d.c[2]|0) + ")";
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1, d.r), 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (since > 650) labelA = Math.min(1, labelA + .06);
+      drawLabels();
+      requestAnimationFrame(draw);
+    }
+
+    function label(txt, x, y, opts={}){
+      ctx.font = (opts.bold ? "700 " : "500 ") + (opts.size||13) + "px " + C("--body");
+      ctx.textAlign = opts.align || "center"; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = opts.color || C("--ink"); ctx.fillText(txt, x, y);
+    }
+    function drawLabels(){
+      if (!labelA) return;
+      ctx.globalAlpha = labelA;
+      const fs = W < 560 ? 11 : 13;
+      if (state === "seg") segInfo.forEach(g => {
+        label(g.label, g.cx, g.cy - g.rad - 22, { bold:true, size:fs });
+        label(String(g.pct).replace(".",",") + " % de los clientes", g.cx, g.cy - g.rad - 6, { size:fs, color:C("--muted") });
+      });
+      if (state === "sent") sentInfo.forEach(g => {
+        const cx = (g.x0+g.x1)/2;
+        label(String(g.pct).replace(".",",") + " %", cx, g.y - 24, { bold:true, size:fs+3 });
+        label(g.label, cx, g.y - 8, { size:fs, color:C("--muted") });
+      });
+      if (state === "rec" && recPick){
+        const me = dots[recPick.me];
+        label("Un cliente y sus 10 productos afines", me.x, me.y - recPick.R - 22, { bold:true, size:fs });
+        label("mismo tipo de uso y rango de precio", me.x, me.y - recPick.R - 6, { size:fs, color:C("--muted") });
+      }
+      if (state === "ab" && caps.ab.centers){
+        const [a,b] = caps.ab.centers, r = caps.ab.rad;
+        label("A · Mensaje genérico", a[0], a[1] - r - 22, { bold:true, size:fs });
+        label("grupo de control", a[0], a[1] - r - 6, { size:fs, color:C("--muted") });
+        label("B · Mensaje por perfil", b[0], b[1] - r - 22, { bold:true, size:fs });
+        label("variante a probar", b[0], b[1] - r - 6, { size:fs, color:C("--muted") });
+      }
+      if (state === "idle") label("Elige una pregunta", W/2, 34, { size:fs, color:C("--muted") });
+      ctx.globalAlpha = 1;
+    }
+
+    function auto(){
+      clearTimeout(autoTimer);
+      if (reduce || hoverLock) return;
+      autoTimer = setTimeout(() => {
+        if (!$("#inicio").classList.contains("active")) { auto(); return; }
+        autoIdx = (autoIdx + 1) % order.length;
+        setState(order[autoIdx]);
+        $("#vizSteps").style.setProperty("--dur", AUTO_MS + "ms");
+        auto();
+      }, state === "idle" ? 2200 : AUTO_MS);
+    }
+    $$("#qList button").forEach(a => {
+      const enter = () => { hoverLock = true; clearTimeout(autoTimer); $("#vizSteps").classList.add("paused"); autoIdx = order.indexOf(a.dataset.state); setState(a.dataset.state, true); };
+      a.addEventListener("mouseenter", enter); a.addEventListener("focus", enter); a.addEventListener("click", enter);
+      const leave = () => { hoverLock = false; $("#vizSteps").classList.remove("paused"); auto(); };
+      a.addEventListener("mouseleave", leave); a.addEventListener("blur", leave);
+    });
+    box.addEventListener("mouseenter", () => { hoverLock = true; clearTimeout(autoTimer); $("#vizSteps").classList.add("paused"); });
+    box.addEventListener("mouseleave", () => { hoverLock = false; $("#vizSteps").classList.remove("paused"); auto(); });
+
+    if ("ResizeObserver" in window) new ResizeObserver(() => build()).observe(box); else window.addEventListener("resize", build);
+    build();
+    if (reduce) setState("seg");
+    requestAnimationFrame(draw);
+    auto();
+  })(); } catch(err){ console.error(err); }
+
+  /* ---------- Hero: reseñas ---------- */
+  const reviews = [
+    { cat:"Electrónica", stars:4,
+      parts:[["pos","Works well"],["",", "],["conn","but"],["", " it "],["neg","stopped working"],[""," after a month."]],
+      es:"Funciona bien, pero dejó de funcionar al mes.",
+      std:["pos","Positiva"], ours:["mix","Mixta: revisar durabilidad"] },
+    { cat:"Informática y accesorios", stars:5,
+      parts:[["pos","Value for money"],["",", "],["pos","good quality"],[""," cable. Charges fast."]],
+      es:"Buena relación calidad-precio, cable de buena calidad. Carga rápido.",
+      std:["pos","Positiva"], ours:["pos","Positiva: candidato a destacar"] },
+    { cat:"Hogar y cocina", stars:4,
+      parts:[["pos","Good product"],["",", "],["conn","however"],[""," the lid "],["neg","feels cheap"],[""," for the price."]],
+      es:"Buen producto, aunque la tapa parece barata para lo que cuesta.",
+      std:["pos","Positiva"], ours:["mix","Mixta: ajustar ficha y precio"] },
+    { cat:"Electrónica", stars:2,
+      parts:[["neg","Defective"],[""," and "],["neg","overpriced"],["",". A "],["neg","waste"],[""," of money."]],
+      es:"Defectuoso y caro. Un desperdicio de dinero.",
+      std:["neg","Negativa"], ours:["neg","Negativa: alerta de calidad"] }
+  ];
+  let rIdx = 0, rTimer = null;
+  const dots = $("#revDots");
+  reviews.forEach((r,i) => {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Reseña " + (i+1));
+    b.addEventListener("click", () => { showReview(i); restart(); });
+    dots.appendChild(b);
+  });
+  function tagHTML([cls, txt]){ return '<span class="tag '+cls+'">'+txt+'</span>'; }
+  function showReview(i){
+    rIdx = i; const r = reviews[i];
+    $("#revCat").textContent = r.cat;
+    $("#revStars").textContent = "★".repeat(r.stars) + "☆".repeat(5-r.stars);
+    $("#revStars").setAttribute("aria-label", r.stars + " de 5 estrellas");
+    $("#revText").innerHTML = "«" + r.parts.map(([c,t]) => c ? '<span class="hl '+c+'">'+t+'</span>' : t).join("") + "»";
+    $("#revEs").textContent = r.es;
+    $("#revStd").innerHTML = tagHTML(r.std);
+    $("#revOurs").innerHTML = tagHTML(r.ours);
+    $$("button", dots).forEach((b,j) => b.setAttribute("aria-current", j===i));
+    const hls = $$(".hl", $("#revText"));
+    if (reduce) { hls.forEach(h => h.classList.add("on")); return; }
+    hls.forEach((h,k) => setTimeout(() => h.classList.add("on"), 250 + k*380));
+  }
+  function restart(){
+    clearInterval(rTimer);
+    if (!reduce) rTimer = setInterval(() => showReview((rIdx+1) % reviews.length), 6000);
+  }
+  const stage = $(".review-stage");
+  stage.addEventListener("mouseenter", () => clearInterval(rTimer));
+  stage.addEventListener("mouseleave", restart);
+  showReview(0); restart();
+
+  /* ---------- Caso: perfiles ---------- */
+  const segs = [
+    { id:"S1", short:"Precio", name:"Buscadores de precio", weight:32.8, price:"3,79 €", disc:"62,8 %", rate:"4,1",
+      tone:[63.0,24.2,12.8], msg:"Escalar: ahorro claro, packs económicos y precio final visible. Aquí el recomendador acierta más (28,8 %)." },
+    { id:"S3", short:"Gama alta", name:"Producto de mayor precio", weight:31.8, price:"16,55 €", disc:"28,2 %", rate:"4,13",
+      tone:[62.0,25.4,12.5], msg:"Proteger: hablar de durabilidad, garantía y prestaciones antes que de descuentos." },
+    { id:"S2", short:"Multicompra", name:"Multicompra", weight:16.4, price:"14,18 €", disc:"3,55 prod.", rate:"37 % reseñas", discLabel:"por cliente", rateLabel:"del total",
+      tone:[49.8,29.2,21.0], msg:"Aprovechar: venta cruzada de complementos y escucha activa. Escriben el 37 % de todas las reseñas." },
+    { id:"S0", short:"En riesgo", name:"Experiencia mejorable", weight:19.0, price:"6,89 €", disc:"52,9 %", rate:"3,49",
+      tone:[44.1,28.2,27.7], msg:"Reparar: mejorar fichas de producto, calidad y posventa antes de invertir en captación." }
+  ];
+  const pick = $("#segPick");
+  segs.forEach((s,i) => {
+    const b = document.createElement("button");
+    b.innerHTML = "<b>"+s.id+"</b><span>"+s.short+" · "+String(s.weight).replace(".",",")+" %</span>";
+    b.addEventListener("click", () => showSeg(i));
+    pick.appendChild(b);
+  });
+  const pct = n => String(n.toFixed(1)).replace(".",",") + " %";
+  function showSeg(i){
+    const s = segs[i];
+    $$("button", pick).forEach((b,j) => b.setAttribute("aria-pressed", i===j));
+    $("#segName").textContent = s.id + " · " + s.name;
+    $("#segStats").innerHTML =
+      '<div><b class="num">'+s.price+'</b><span>precio típico</span></div>'+
+      '<div><b class="num">'+s.disc+'</b><span>'+(s.discLabel||"descuento medio")+'</span></div>'+
+      '<div><b class="num">'+s.rate+'</b><span>'+(s.rateLabel||"valoración media")+'</span></div>';
+    $("#segBar").innerHTML =
+      '<i style="width:'+s.tone[0]+'%;background:var(--pos)"></i>'+
+      '<i style="width:'+s.tone[1]+'%;background:var(--mix)"></i>'+
+      '<i style="width:'+s.tone[2]+'%;background:var(--neg)"></i>';
+    $("#segBarText").textContent = "Reseñas: " + pct(s.tone[0]) + " positivas, " + pct(s.tone[1]) + " neutras o mixtas, " + pct(s.tone[2]) + " negativas.";
+    $("#segMsg").textContent = s.msg;
+  }
+  showSeg(3);
+
+  const rec = [["S1 · Precio",28.8],["S3 · Gama alta",18.8],["S2 · Multicompra",17.6],["S0 · En riesgo",6.2],["Al azar",0.6,true]];
+  $("#recChart").innerHTML = rec.map(([l,v,base]) =>
+    '<div class="rec-row'+(base?' base':'')+'"><span>'+l+'</span><div class="rec-track"><div class="rec-fill" style="width:'+(v/30*100)+'%"></div></div><b class="num">'+pct(v)+'</b></div>'
+  ).join("");
+
+  /* ---------- Diagnóstico ---------- */
+  const qs = [
+    { q:"¿Qué te preocupa más ahora mismo?", o:[
+      ["Mis campañas tienen poca respuesta","seg"],
+      ["Recibo reseñas tibias o quejas que no entiendo","sent"],
+      ["Los clientes compran una vez y no repiten","rec"]]},
+    { q:"¿Cómo comunicas hoy tus ofertas?", o:[
+      ["El mismo correo y los mismos descuentos para todos","seg"],
+      ["Sobre todo con fichas de producto y valoraciones","sent"],
+      ["Con productos destacados elegidos a mano","rec"]]},
+    { q:"¿Qué datos tienes a mano?", o:[
+      ["Catálogo con precios y descuentos","seg"],
+      ["Muchas reseñas con texto","sent"],
+      ["Historial de quién compró qué","rec"]]}
+  ];
+  const outcomes = {
+    seg:{ t:"Segmentación de clientes", p:"Tu primer paso es dejar de hablar igual a todos. Con tu catálogo y tus valoraciones podemos definir perfiles y un mensaje para cada uno en cuatro semanas.", plan:"crec" },
+    sent:{ t:"Escucha de reseñas", p:"Tus reseñas ya te están diciendo qué falla. Separar las mixtas te dará una lista concreta de productos a mejorar y de fichas a reescribir.", plan:"crec" },
+    rec:{ t:"Recomendador de productos", p:"Tienes el historial que hace falta para sugerir el siguiente producto. Empezaríamos con un recomendador híbrido y una prueba A/B frente a tu selección actual.", plan:"int" }
+  };
+  let qStep = 0, score = {};
+  const qc = $("#quizCard");
+  function renderQuiz(){
+    const prog = '<div class="quiz-progress">' + qs.map((_,i) => '<i class="'+(i<qStep?'done':'')+'"></i>').join("") + '</div>';
+    if (qStep < qs.length){
+      const q = qs[qStep];
+      qc.innerHTML = prog + '<p style="color:var(--muted);font-size:.9rem;margin-bottom:6px">Pregunta '+(qStep+1)+' de '+qs.length+'</p><p class="quiz-q">'+q.q+'</p><div class="quiz-opts">' +
+        q.o.map(([t,k]) => '<button data-k="'+k+'">'+t+'</button>').join("") + '</div>';
+      $$(".quiz-opts button", qc).forEach(b => b.addEventListener("click", () => {
+        score[b.dataset.k] = (score[b.dataset.k]||0) + 1; qStep++; renderQuiz();
+        const f = $("button, a", qc); if (f) f.focus();
+      }));
+    } else {
+      const best = Object.keys(score).sort((a,b) => score[b]-score[a])[0];
+      const o = outcomes[best];
+      store.set("dslja-diag", best);
+      track("diagnostico_completado", { servicio_recomendado: best });
+      qc.innerHTML = prog + '<div class="quiz-result"><p style="color:var(--pine);font-weight:600">Te recomendamos empezar por</p><h3>'+o.t+'</h3><p>'+o.p+'</p>' +
+        '<button class="linklike" id="qRestart">Repetir el diagnóstico</button></div>';
+      $("#qRestart").addEventListener("click", () => { qStep = 0; score = {}; renderQuiz(); });
+    }
+  }
+  renderQuiz();
+
+  /* ---------- Planes ---------- */
+  const plans = [
+    { id:"diag", name:"Diagnóstico", for:"Para saber qué puedes responder con los datos que ya tienes.", price:2400, once:true, commit:"Entrega en 2 semanas",
+      feats:["Auditoría de catálogo, precios y reseñas","Informe con al menos 3 oportunidades accionables","Hoja de ruta priorizada y reunión de presentación","Garantía: si no hay 3 oportunidades, te devolvemos el importe"], cta:"Empezar con el diagnóstico" },
+    { id:"crec", name:"Crecimiento", for:"Para tiendas que quieren hablar a cada cliente con su mensaje.", price:2900, featured:true, commit:"Compromiso mínimo de 3 meses",
+      feats:["Segmentación de clientes, actualizada cada trimestre","Escucha de reseñas con informe mensual","Alertas de durabilidad y reseñas mixtas","Mensajes de campaña por perfil"], cta:"Contratar Crecimiento" },
+    { id:"int", name:"Integral", for:"Para equipos que quieren recomendar, probar y escalar.", price:5900, commit:"Compromiso mínimo de 6 meses",
+      feats:["Todo lo del plan Crecimiento","Recomendador híbrido integrado en tu web","Una prueba A/B al mes con grupo de control","Panel de resultados y reunión quincenal"], cta:"Contratar Integral" }
+  ];
+  const services = {
+    seg:{ name:"Segmentación de clientes", price:7500, once:true, sub:"Proyecto de 4 semanas" },
+    sent:{ name:"Escucha de reseñas", price:6500, once:true, sub:"Proyecto de 4 semanas" },
+    rec:{ name:"Recomendador de productos", price:14000, once:true, sub:"Proyecto de 6 a 8 semanas" },
+    ab:{ name:"Prueba A/B", price:3500, once:true, sub:"Una prueba de 2 a 6 semanas" }
+  };
+  let yearly = false;
+  function monthly(p){ return yearly && !p.once ? Math.round(p.price*0.85) : p.price; }
+  function renderPlans(){
+    $("#plans").innerHTML = plans.map(p => {
+      const m = monthly(p);
+      const note = (p.once ? "Pago único" : (yearly ? "Facturado anualmente: " + eur(m*12) : "Facturado cada mes")) + " · " + p.commit;
+      return '<article class="plan'+(p.featured?' featured':'')+'" data-plan-card="'+p.id+'">' +
+        (p.featured ? '<span class="plan-flag">El más elegido</span>' : '') +
+        '<h3>'+p.name+'</h3><p class="for">'+p.for+'</p>' +
+        '<p class="price"><b class="num">'+eur(m)+'</b><span>'+(p.once?'':'/ mes')+'</span></p>' +
+        '<p class="price-note">'+note+'</p>' +
+        '<ul class="dash">'+p.feats.map(f => '<li>'+f+'</li>').join("")+'</ul>' +
+        '<button class="btn '+(p.featured?'btn-primary':'btn-ghost')+'" data-checkout="'+p.id+'">'+p.cta+'</button></article>';
+    }).join("");
+    $$("#plans [data-checkout]").forEach(b => b.addEventListener("click", () => openCheckout(b.dataset.checkout, b)));
+  }
+  $$(".billing button").forEach(b => b.addEventListener("click", () => {
+    yearly = b.dataset.bill === "y";
+    $$(".billing button").forEach(x => x.setAttribute("aria-pressed", x===b));
+    renderPlans();
+  }));
+  renderPlans();
+
+  /* ---------- Equipo ---------- */
+  const team = [
+    ["Sofía Travieso García","Cofundadora · Segmentación de clientes","Convierte miles de clientes en perfiles con nombre, peso y mensaje propio.","#F5C542"],
+    ["Adriana Peñate Sosa","Cofundadora · Estrategia y marketing","Lleva los resultados a campañas, fichas de producto y pruebas A/B que se pueden medir.","#9FD3C1"],
+    ["Lucía Cruz Toste","Cofundadora · Análisis de reseñas","Lee lo que las estrellas no cuentan y lo traduce en acciones concretas.","#F2B5A8"],
+    ["Judith Portero Pérez","Cofundadora · Sistemas de recomendación","Decide qué producto ve primero cada cliente, y mide si acierta.","#B9C8F0"],
+    ["Diego Muñoz Torres","Cofundador · Ingeniería de datos","Prepara y limpia los datos para que cada cifra sea fiable.","#D7C4F0"]
+  ];
+  $("#team").innerHTML = team.map(([n,r,d,c]) => {
+    const ini = n.split(" ").slice(0,2).map(w => w[0]).join("");
+    return '<div class="member"><div class="avatar" style="background:'+c+'" aria-hidden="true">'+ini+'</div><h3>'+n+'</h3><p style="color:var(--ink);font-weight:600">'+r+'</p><p>'+d+'</p></div>';
+  }).join("");
+
+  /* ---------- Formularios ---------- */
+  function setErr(input, msg){
+    const f = input.closest(".field"); if (!f) return !msg;
+    f.classList.toggle("invalid", !!msg);
+    const e = $(".err", f); if (e) e.textContent = msg || "";
+    input.setAttribute("aria-invalid", !!msg);
+    return !msg;
+  }
+  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+  $("#contactForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const n = $("#c-name"), m = $("#c-email"), t = $("#c-msg");
+    let ok = setErr(n, n.value.trim() ? "" : "Escribe tu nombre para saber a quién responder.");
+    ok = setErr(m, emailOk(m.value) ? "" : "Revisa el correo: debe tener el formato nombre@dominio.com.") && ok;
+    ok = setErr(t, t.value.trim().length >= 10 ? "" : "Cuéntanos un poco más (al menos 10 caracteres).") && ok;
+    const legal = $("#c-legal");
+    if (!legal.checked){ ok = false; legal.focus(); }
+    const box = $("#formOk");
+    if (!ok){
+      box.classList.add("show"); box.style.background = "var(--neg-bg)";
+      box.textContent = legal.checked ? "Revisa los campos marcados en rojo." : "Marca la casilla de consentimiento para poder enviar la consulta.";
+      return;
+    }
+    const svcs = $$('input[name="svc"]:checked').map(i => i.value);
+    box.style.background = "";
+    box.classList.add("show");
+    track("generate_lead", { formulario: "contacto", servicios: svcs.join(",") });
+    box.innerHTML = "<b>Consulta preparada, " + n.value.trim().split(" ")[0] + ".</b> En esta versión de demostración no se envía nada: escríbenos a <b>hola@dslja.es</b>" + (svcs.length ? " indicando tu interés en " + svcs.join(", ").toLowerCase() : "") + " y te respondemos en menos de 24 horas laborables.";
+  });
+
+  $("#leadForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("#lead-email").value, msg = $("#leadMsg");
+    if (emailOk(v)) track("sign_up", { method: "guia_gratuita" });
+    msg.textContent = emailOk(v) ? "Listo. La guía llegaría a " + v.trim() + " (demostración, no se guarda ningún dato)." : "Escribe un correo válido, por ejemplo tu@correo.com.";
+  });
+
+  /* ---------- Cookies ---------- */
+  const ck = $("#cookie");
+  if (!store.get("dslja-cookies")) setTimeout(() => ck.classList.add("show"), reduce ? 0 : 1200);
+  function closeCk(v){ store.set("dslja-cookies", v); ck.classList.remove("show"); if (analyticsAllowed()) loadGA(); }
+  $("#ckAll").addEventListener("click", () => closeCk("all"));
+  $("#ckNone").addEventListener("click", () => {
+    if ($("#cookieOpts").classList.contains("show")){
+      closeCk(JSON.stringify({a:$("#ckAnalytics").checked, m:$("#ckMarketing").checked}));
+    } else closeCk("none");
+  });
+  $("#ckConfig").addEventListener("click", () => {
+    $("#cookieOpts").classList.add("show");
+    $("#ckNone").textContent = "Guardar selección";
+    $("#ckConfig").hidden = true;
+  });
+  $("#openCookies").addEventListener("click", () => ck.classList.add("show"));
+
+  /* ---------- Checkout ---------- */
+  const modal = $("#checkout");
+  let order = null, discount = 0, lastFocus = null, coStep = 1;
+  const PROMOS = { "MIPD2026":0.10, "BIENVENIDA":0.05 };
+
+  function openCheckout(key, from){
+    lastFocus = from || document.activeElement;
+    const p = plans.find(x => x.id === key);
+    if (p) order = { name:"Plan " + p.name, base: p.once ? p.price : monthly(p) * (yearly ? 12 : 1),
+                     sub: p.once ? "Pago único" : (yearly ? "Suscripción anual (−15 % aplicado)" : "Suscripción mensual") };
+    else { const s = services[key]; order = { name:s.name, base:s.price, sub:s.sub + " · pago único" }; }
+    track("begin_checkout", { currency:"EUR", value: order.base, items:[{ item_id:key, item_name:order.name }] });
+    discount = 0; $("#promo").value = ""; $("#promoMsg").textContent = ""; $("#promoMsg").className = "promo-msg";
+    goStep(1); renderSummary();
+    modal.classList.add("open"); document.body.style.overflow = "hidden";
+    setTimeout(() => $("#b-name").focus(), 30);
+  }
+  function closeCheckout(){
+    modal.classList.remove("open"); document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus();
+  }
+  $$("[data-checkout]").forEach(b => { if (!b.closest("#plans")) b.addEventListener("click", () => openCheckout(b.dataset.checkout, b)); });
+  $("#coClose").addEventListener("click", closeCheckout);
+  $("#coFinish").addEventListener("click", closeCheckout);
+  modal.addEventListener("click", e => { if (e.target === modal) closeCheckout(); });
+  document.addEventListener("keydown", e => {
+    if (!modal.classList.contains("open")) return;
+    if (e.key === "Escape") closeCheckout();
+    if (e.key === "Tab"){
+      const f = $$("button, input, select, a[href]", modal).filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length-1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length-1]){ e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  function totals(){
+    const region = $("#b-region").value;
+    const rate = region === "igic" ? 0.07 : 0.21;
+    const disc = Math.round(order.base * discount * 100)/100;
+    const net = order.base - disc;
+    const tax = Math.round(net * rate * 100)/100;
+    return { disc, net, tax, rate, label: region === "igic" ? "IGIC (7 %)" : "IVA (21 %)", total: Math.round((net+tax)*100)/100 };
+  }
+  function renderSummary(){
+    const t = totals();
+    $("#sumPlan").textContent = order.name;
+    $("#sumSub").textContent = order.sub;
+    $("#sumLines").innerHTML =
+      '<div class="sum-line"><span>Subtotal</span><span class="num">'+eur(order.base)+'</span></div>' +
+      (t.disc ? '<div class="sum-line" style="color:var(--pos)"><span>Descuento ('+Math.round(discount*100)+' %)</span><span class="num">−'+eur(t.disc)+'</span></div>' : '') +
+      '<div class="sum-line"><span>'+t.label+'</span><span class="num">'+eur(t.tax)+'</span></div>' +
+      '<div class="sum-line total"><span>Total hoy</span><span class="num">'+eur(t.total)+'</span></div>';
+    $("#coPay").textContent = "Pagar " + eur(t.total);
+  }
+  $("#b-region").addEventListener("change", renderSummary);
+  $("#promoBtn").addEventListener("click", () => {
+    const code = $("#promo").value.trim().toUpperCase(), msg = $("#promoMsg");
+    if (PROMOS[code]){ discount = PROMOS[code]; msg.textContent = "Código " + code + " aplicado: " + Math.round(discount*100) + " % de descuento."; msg.className = "promo-msg ok"; }
+    else { discount = 0; msg.textContent = code ? "El código " + code + " no existe o ha caducado. Prueba con MIPD2026." : "Escribe un código, por ejemplo MIPD2026."; msg.className = "promo-msg bad"; }
+    renderSummary();
+  });
+
+  function goStep(n){
+    coStep = n;
+    [1,2,3].forEach(i => $("#coPane"+i).hidden = i !== n);
+    $$("#coSteps li").forEach((li,i) => { li.classList.toggle("active", i+1===n); li.classList.toggle("done", i+1<n); });
+  }
+  $("#coNext1").addEventListener("click", () => {
+    const n = $("#b-name"), m = $("#b-email");
+    let ok = setErr(n, n.value.trim() ? "" : "Escribe el nombre que aparecerá en la factura.");
+    ok = setErr(m, emailOk(m.value) ? "" : "Revisa el correo: ahí enviaremos la factura.") && ok;
+    if (!ok){ (n.value.trim() ? m : n).focus(); return; }
+    goStep(2); $("#p-card").focus();
+  });
+  $("#coBack2").addEventListener("click", () => goStep(1));
+
+  $$('input[name="pm"]').forEach(r => r.addEventListener("change", () => {
+    const v = $('input[name="pm"]:checked').value;
+    $("#pmCard").hidden = v !== "card"; $("#pmBizum").hidden = v !== "bizum"; $("#pmSepa").hidden = v !== "sepa";
+  }));
+  $("#p-card").addEventListener("input", e => {
+    const d = e.target.value.replace(/\D/g,"").slice(0,16);
+    e.target.value = d.replace(/(.{4})/g,"$1 ").trim();
+  });
+  $("#p-exp").addEventListener("input", e => {
+    const d = e.target.value.replace(/\D/g,"").slice(0,4);
+    e.target.value = d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d;
+  });
+  $("#p-cvc").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,4); });
+  function luhn(num){
+    let s = 0, alt = false;
+    for (let i = num.length-1; i >= 0; i--){ let d = +num[i]; if (alt){ d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; }
+    return s % 10 === 0;
+  }
+
+  $("#coPay").addEventListener("click", () => {
+    const v = $('input[name="pm"]:checked').value;
+    let ok = true, first = null;
+    const check = (el, msg) => { const good = setErr(el, msg); if (!good && !first) first = el; ok = ok && good; };
+    if (v === "card"){
+      const c = $("#p-card").value.replace(/\s/g,""), x = $("#p-exp").value, cv = $("#p-cvc").value;
+      check($("#p-card"), c.length >= 13 && luhn(c) ? "" : "El número de tarjeta no es válido. Usa 4242 4242 4242 4242 en esta demostración.");
+      const [mm, yy] = x.split("/").map(Number);
+      const now = new Date(), exp = new Date(2000 + (yy||0), (mm||0));
+      check($("#p-exp"), mm >= 1 && mm <= 12 && exp > now ? "" : "Fecha no válida o tarjeta caducada (formato MM/AA).");
+      check($("#p-cvc"), /^\d{3,4}$/.test(cv) ? "" : "El CVC son los 3 dígitos del reverso.");
+    } else if (v === "bizum"){
+      check($("#p-phone"), /^[67]\d{8}$/.test($("#p-phone").value.replace(/\s/g,"")) ? "" : "Escribe un móvil español de 9 cifras que empiece por 6 o 7.");
+    } else {
+      check($("#p-iban"), /^ES\d{22}$/.test($("#p-iban").value.replace(/\s/g,"").toUpperCase()) ? "" : "El IBAN español tiene 24 caracteres y empieza por ES.");
+    }
+    const terms = $("#p-terms");
+    if (!terms.checked){ ok = false; if (!first) first = terms; }
+    if (!ok){ first.focus(); if (first === terms) $("#promoMsg").textContent = ""; terms.closest(".check").style.color = terms.checked ? "" : "var(--neg)"; return; }
+    terms.closest(".check").style.color = "";
+    const btn = $("#coPay"); btn.disabled = true; btn.textContent = "Procesando…";
+    setTimeout(() => {
+      btn.disabled = false;
+      $("#orderId").textContent = "DS-" + new Date().getFullYear() + "-" + String(Math.floor(Math.random()*90000)+10000);
+      $("#doneName").textContent = ($("#b-company").value.trim() || $("#b-name").value.trim());
+      $("#doneEmail").textContent = $("#b-email").value.trim();
+      goStep(3); renderSummary();
+      const tt = totals(); track("purchase", { transaction_id: $("#orderId").textContent, currency:"EUR", value: tt.net, tax: tt.tax, items:[{ item_name: order.name }] });
+      $("#coFinish").focus();
+    }, reduce ? 200 : 1400);
+  });
+})();
+</script>
+</body>
+</html>
