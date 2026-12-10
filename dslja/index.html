@@ -947,8 +947,20 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     if (v === "all") return true;
     try { return !!JSON.parse(v).a; } catch(e){ return false; }
   }
+  // Ruta que verá Contentsquare para cada página: /dslja/?__planes
+  // (la documentación de Contentsquare recomienda cambiar "#" por "?__" en webs de una sola página)
+  function csPath(h){ return location.pathname + "?__" + h; }
+  function csPageView(h){
+    if (!document.getElementById("contentsquare-tag")) return;   // aún no cargada (o sin consentimiento)
+    window._uxa = window._uxa || [];
+    window._uxa.push(["trackPageview", csPath(h)]);
+  }
   function loadContentsquare() {
     if (!analyticsAllowed() || document.getElementById("contentsquare-tag")) return;
+
+    // Antes de cargar la etiqueta, le decimos en qué página está el visitante
+    window._uxa = window._uxa || [];
+    window._uxa.push(["setPath", csPath(current || "inicio")]);
 
     const script = document.createElement("script");
     script.id = "contentsquare-tag";
@@ -956,6 +968,35 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     script.src = "https://t.contentsquare.net/uxa/11b0a1663c21a.js";
     document.head.appendChild(script);
   }
+  /* ---------- Microsoft Clarity (solo con consentimiento) ----------
+     1. Crea un proyecto en clarity.microsoft.com con la URL de la web.
+     2. En Configuración > Información general copia el ID del proyecto y pégalo aquí abajo.
+        Mientras ponga TU_ID_CLARITY no se carga nada. */
+  const CLARITY_ID = "TU_ID_CLARITY";
+  let clarityOn = false;
+  function marketingAllowed(){
+    const v = store.get("dslja-cookies");
+    if (v === "all") return true;
+    try { return !!JSON.parse(v).m; } catch(e){ return false; }
+  }
+  function loadClarity(){
+    if (clarityOn || !analyticsAllowed() || CLARITY_ID === "TU_ID_CLARITY" || !/^[a-z0-9]+$/i.test(CLARITY_ID)) return;
+    clarityOn = true;
+    window.clarity = window.clarity || function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+    const sc = document.createElement("script");
+    sc.async = true; sc.src = "https://www.clarity.ms/tag/" + CLARITY_ID;
+    document.head.appendChild(sc);
+    // Consentimiento según lo que el visitante eligió en el aviso de cookies
+    window.clarity("consentv2", { ad_Storage: marketingAllowed() ? "granted" : "denied", analytics_Storage: "granted" });
+    if (current) clarityPage(current);
+  }
+  // Etiqueta cada sesión con las páginas vistas, para filtrar grabaciones y mapas de calor por página
+  function clarityPage(h){
+    if (!clarityOn) return;
+    window.clarity("set", "pagina", h);
+    window.clarity("event", "vista_" + h.replace(/-/g, "_"));
+  }
+
   function loadGA(){
     if (gaOn || !/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === "G-XXXXXXXXXX") return;
     gaOn = true;
@@ -968,7 +1009,10 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     document.head.appendChild(sc);
     if (current) pageView(current);
   }
-  function track(name, params){ if (gaOn && window.gtag) gtag("event", name, params || {}); }
+  function track(name, params){
+    if (gaOn && window.gtag) gtag("event", name, params || {});
+    if (clarityOn && name !== "page_view") window.clarity("event", name);
+  }
   function pageView(h){
     track("page_view", { page_title: (h === "inicio" ? "Inicio" : h), page_location: location.origin + location.pathname + "#" + h, page_path: "/" + h });
   }
@@ -993,10 +1037,14 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     try { window.scrollTo(0,0); } catch(e){}
     current = h;
     pageView(h);
+    csPageView(h);
+    clarityPage(h);
   }
   function go(h){
     closeMenus();
+    if (h === current) return;
     show(h);
+    try { history.pushState({ page: h }, "", "#" + h); } catch(e){}
   }
   menuBtn.addEventListener("click", () => {
     const open = header.classList.toggle("menu-open");
@@ -1017,13 +1065,17 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     if (!e.target.closest(".has-drop")){ menu.classList.remove("open"); drop.setAttribute("aria-expanded","false"); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
-  // La página no escribe ni escucha la dirección: el visor puede restablecerla y devolvernos a la portada.
-  // Solo se lee una vez al cargar, por si alguien abre index.html#planes directamente.
+  // La dirección refleja la página (…/dslja/#planes). Atrás y Adelante del navegador también cambian de página.
+  window.addEventListener("popstate", () => {
+    const h = location.hash.slice(1) || "inicio";
+    if (h !== current) show(h);
+  });
   let first = ""; try { first = location.hash.slice(1); } catch(e){}
   show(first);
   if (analyticsAllowed()) {
    loadGA();
    loadContentsquare();
+   loadClarity();
   }
 
 
@@ -1473,6 +1525,7 @@ footer .logo{color:var(--ink);margin-bottom:12px}
    if (analyticsAllowed()) {
      loadGA();
      loadContentsquare();
+     loadClarity();
    } else if (previouslyAllowed) {
      window.location.reload();
    }
