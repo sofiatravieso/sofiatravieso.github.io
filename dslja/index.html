@@ -488,7 +488,6 @@ footer .logo{color:var(--ink);margin-bottom:12px}
 </header>
 
 <main>
-<main>
 <div class="page" id="inicio" data-title="Inicio">
 <!-- HERO INTERACTIVO -->
 <section class="hero2">
@@ -1014,7 +1013,9 @@ footer .logo{color:var(--ink);margin-bottom:12px}
     if (clarityOn && name !== "page_view") window.clarity("event", name);
   }
   function pageView(h){
-    track("page_view", { page_title: (h === "inicio" ? "Inicio" : h), page_location: location.origin + location.pathname + "#" + h, page_path: "/" + h });
+    // location.search conserva los parámetros de campaña (?utm_source=…) para que Analytics sepa de dónde llega cada visita
+    const pg = document.getElementById(h);
+    track("page_view", { page_title: (pg && pg.dataset.title) || h, page_location: location.origin + location.pathname + location.search + "#" + h, page_path: "/" + h });
   }
 
   /* ---------- Menú y páginas ---------- */
